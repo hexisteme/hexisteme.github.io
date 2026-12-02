@@ -24,7 +24,7 @@
 <body>
 <p class="back"><a href="../">← 오늘의 피냐루</a></p>
 <h1>개인정보처리방침</h1>
-<p class="meta">최종 수정일: 2026-11-16 · Effective: 2026-11-16</p>
+<p class="meta">최종 수정일: 2026-12-02 · Effective: 2026-12-02</p>
 
 
 <p>
@@ -105,7 +105,7 @@
   <li><strong>표정 도장 제안:</strong> 앱 카메라로 찍어 붙인 오늘 일기 사진 한 장에서, 앱에 들어 있는 모델(Google MediaPipe Face Landmarker)로 웃음 정도를, Apple Vision으로 얼굴 각도를 기기 안에서 재고, 얼굴 크기·밝기·선명도·얼굴 수로 사진 품질을 봅니다. 그 일기에는 웃음 값, 품질 통과 여부, 제안한 표정, 찍은 도장, 답했는지, 측정기 판만 저장하고, 얼굴 점·각도 같은 나머지 잰 값은 저장하지 않습니다. 활짝 웃는 얼굴이나 무표정 같을 때만 도장을 권하고, 도장은 사용자가 [맞아요]를 누르거나 직접 고른 것만 찍힙니다. 「내 무표정 기준」은 사용자가 확인한 자기 일기의 값으로만 계산합니다. 감정을 판정하지 않습니다.</li>
   <li><strong>관상:</strong> 관상을 볼 때 고른 얼굴 하나에서 눈·눈썹·코·입·얼굴선의 위치를 찾아 얼굴 비율을 잽니다(Apple Vision). 동의 화면에서 [동의하고 분석하기] 또는 [동의하고 카메라 켜기]를 누른 뒤에만 재고, 동의는 그 한 번에만 쓰며 다음에 다시 묻습니다. 일기 사진으로 관상을 볼 때도 같습니다.</li>
   <li><strong>어디서:</strong> 위 처리는 모두 기기 안에서만 합니다. 서버로 보내지 않으므로 개발자도 일기 사진이나 잰 값을 볼 수 없습니다. 팔거나 다른 사람·회사에 넘기지 않으며, 광고·마케팅·데이터 마이닝에 쓰지 않습니다(Google AdMob에도 넘기지 않습니다). 얼굴로 사람을 알아보거나 구별하지 않고, 얼굴 인식용 템플릿을 만들지 않습니다.</li>
-  <li><strong>공유:</strong> 사용자가 공유 버튼을 눌러 직접 보내는 풀이 카드에는 풀이 문장만 들어가고 얼굴 사진·잰 값은 들어가지 않습니다.</li>
+  <li><strong>공유:</strong> 사용자가 공유 버튼을 눌러 직접 보내는 풀이 카드에는 풀이 문장만 들어가고 얼굴 사진·잰 값은 들어가지 않습니다. 「이번 주 되돌아보기」에서 사용자가 [공유]를 눌러 저장하거나 보내는 주간 카드에는 요일별로 고른 마음, 이번 주 쓴 쪽 수, 고른 마음을 센 수와 앱 카메라로 찍은 쪽의 표정 도장(제안에 「맞아요」로 답했거나 직접 고른 도장)을 센 수(각각 3장 이상일 때), 카드를 만든 날의 월·일만 들어가고, 사진·손글씨·날씨·웃음 값 같은 잰 값은 들어가지 않습니다. 표정 도장 수는 앱이 잰 표정과 사용자의 답에서 나오므로, 카드를 보내면 그 센 수가 사용자가 고른 곳(사진 앱이나 고른 앱)으로 갑니다. 사진 앱에 저장한 카드는 iCloud 사진을 켜 두었다면 iCloud에도 올라가며, 그 뒤 처리는 Apple과 사용자가 고른 앱의 방침을 따릅니다.</li>
   <li><strong>다른 사람의 얼굴:</strong> 다른 사람 얼굴은 그 사람이 안내를 직접 읽고 동의할 때만 넣어 주세요. 만 14세 미만(사는 나라가 더 높은 나이를 정했으면 그 나이 미만)이면 보호자가 안내를 읽고 동의한 뒤에 써 주세요.</li>
   <li><strong>처리 근거(EEA·영국 등):</strong> 얼굴 정보는 사용자의 명시적 동의를 근거로 처리합니다(GDPR 제6조 1항 a호·제9조 2항 a호). 동의는 2-2항의 방법으로 언제든 거부하거나 철회할 수 있습니다.</li>
 </ul>
@@ -196,6 +196,11 @@
   pick another photo, or the app quits. Share cards you send or save contain only the reading text.
 </p>
 <p>
+  <strong>Week share card.</strong> If you tap Share in Week in Review and save or send the card, it contains only the mood you picked each day, how many pages you wrote this week,
+  counts of the moods you picked and of the expression stamps on pages taken with the in-app camera (suggestions you answered "That's right" or stamps you picked yourself; each once there are 3 or more), and the month and day the card was made. No photos, handwriting, weather or measured values such as smile values.
+  Because expression stamps come from the app's measurement and your answers, sending the card sends those counts to the place you chose (Photos or an app you pick). A card saved to Photos is also uploaded to iCloud if iCloud Photos is on; after that, Apple's and the chosen app's policies apply.
+</p>
+<p>
   <strong>For all face data.</strong> Everything runs only on your device, so not even the developer can see your photos or measurements. It is never sent to a server, sold, shared,
   or used for advertising, marketing or data mining (it is not passed to Google AdMob). It is not used to identify or recognize anyone, and no face-recognition template is created.
   In the EEA, UK and similar regions, face data is processed on the basis of your explicit consent (GDPR Art. 6(1)(a) and 9(2)(a)).
@@ -231,6 +236,9 @@
 </p>
 <p>
   <strong>人相。</strong>人相を見るときは、選んだ顔ひとつの目・眉・鼻・口・輪郭の位置と比率を測ります(Apple Vision)。測るのは同意画面で「同意して分析する」または「同意してカメラをオン」を押したあとだけで、同意はその1回にだけ使い、日記の写真で見るときも毎回確認します。測った値と読みは表示中のアプリのメモリにだけ置き、画面を閉じる、別の写真を選ぶ、アプリが終了すると破棄します。共有・保存するカードには読みの文章だけが入ります。
+</p>
+<p>
+  <strong>今週のシェアカード。</strong>「今週のふりかえり」で「共有」を押して保存・送信するカードには、曜日ごとに選んだ気持ち、今週書いたページ数、選んだ気持ちの数とアプリのカメラで撮ったページの表情スタンプ(提案に「そうです」と答えたもの、または自分で選んだもの)の数(それぞれ3ページ以上のとき)、カードを作った月日だけが入り、写真・手書き・天気や笑顔の値などの測った値は入りません。表情スタンプの数は、アプリが測った表情とご自身の答えから出るため、カードを送るとその数が選んだ先(写真アプリや選んだアプリ)に送られます。写真アプリに保存したカードは、iCloud写真をオンにしていればiCloudにもアップロードされ、その後の扱いはAppleと選んだアプリの方針に従います。
 </p>
 <p>
   <strong>顔の情報すべてについて。</strong>処理は端末の中だけで行うため、開発者も写真や測った値を見ることはできません。サーバーに送らず、売ったり第三者に渡したりせず、広告・マーケティング・データマイニングにも使いません(Google AdMob にも渡しません)。顔で人を識別することはなく、顔認識用のテンプレートも作りません。
