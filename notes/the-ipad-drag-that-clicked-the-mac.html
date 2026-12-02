@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-7043920969859832">
+<title>My iPad Drag Reached the Mac as a Pointer-Down — hexisteme notes</title>
+<meta name="description" content="A short drag left the remote desktop still. A Safari event log showed where the gesture went and let me test a keyboard-dismiss tap on the same connection.">
+<link rel="canonical" href="https://hexisteme.github.io/notes/the-ipad-drag-that-clicked-the-mac.html">
+<meta name="robots" content="max-image-preview:large">
+<meta name="author" content="hexisteme">
+<meta property="og:type" content="article">
+<meta property="og:title" content="My iPad Drag Reached the Mac as a Pointer-Down">
+<meta property="og:description" content="A short drag left the remote desktop still. A Safari event log showed where the gesture went and let me test a keyboard-dismiss tap on the same connection.">
+<meta property="og:url" content="https://hexisteme.github.io/notes/the-ipad-drag-that-clicked-the-mac.html">
+<meta property="og:site_name" content="hexisteme notes">
+<meta property="og:image" content="https://hexisteme.github.io/notes/og/the-ipad-drag-that-clicked-the-mac.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:published_time" content="2026-12-02">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="My iPad Drag Reached the Mac as a Pointer-Down">
+<meta name="twitter:description" content="A short drag left the remote desktop still. A Safari event log showed where the gesture went and let me test a keyboard-dismiss tap on the same connection.">
+<meta name="twitter:image" content="https://hexisteme.github.io/notes/og/the-ipad-drag-that-clicked-the-mac.png">
+<style>
+body{font:16px/1.75 -apple-system,system-ui,sans-serif;max-width:780px;margin:0 auto;padding:28px 24px;color:#1a1a1a}
+a{color:#0969da}h1{font-size:26px;line-height:1.3;margin-bottom:6px}h2{font-size:19px;margin-top:36px;border-bottom:1px solid #e8e8e8;padding-bottom:5px}h3{font-size:16px;margin-top:24px}
+code{background:#f6f8fa;border-radius:4px;padding:1px 6px;font-size:13.5px;font-family:ui-monospace,monospace}
+pre{background:#f6f8fa;border-radius:8px;padding:16px;overflow-x:auto;font-size:13.5px;font-family:ui-monospace,monospace;line-height:1.5}
+table{border-collapse:collapse;width:100%;margin:14px 0}th,td{border:1px solid #e0e0e0;padding:8px 12px;text-align:left}th{background:#f6f8fa;font-weight:600}
+.note{background:#f0f7ff;border-left:3px solid #0969da;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
+.warn{background:#fff8e1;border-left:3px solid #f0a500;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
+.meta{font-size:13px;color:#666}.foot{font-size:13px;color:#666;border-top:1px solid #e8e8e8;margin-top:40px;padding-top:14px}
+.cta{font-size:14px;color:#444;border-top:1px solid #e8e8e8;margin-top:32px;padding-top:16px}
+.aside{font-size:14px;color:#444;margin-top:16px}.offer{font-size:14px;color:#444;border-top:1px solid #e8e8e8;margin-top:16px;padding-top:16px}.table-scroll{overflow-x:auto;margin:14px 0}.table-scroll>table{margin:0}.table-scroll:focus-visible{outline:2px solid #0969da;outline-offset:2px}body{overflow-wrap:break-word}</style>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "My iPad Drag Reached the Mac as a Pointer-Down", "datePublished": "2026-12-02", "dateModified": "2026-12-02", "inLanguage": "en", "author": {"@type": "Person", "name": "hexisteme", "url": "https://hexisteme.github.io/"}, "about": "Testing direct-touch gesture routing in a remote desktop client using events recorded in the receiving Safari page.", "image": "https://hexisteme.github.io/notes/og/the-ipad-drag-that-clicked-the-mac.png", "publisher": {"@type": "Organization", "name": "hexisteme", "url": "https://hexisteme.github.io/"}}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What made the original gesture look like a no-op?", "acceptedAnswer": {"@type": "Answer", "text": "The desktop was fitted to the viewer. The short drag produced no wheel event on the host, and an unintended pointer-down hit no useful target."}}, {"@type": "Question", "name": "What did the physical-device test observe?", "acceptedAnswer": {"@type": "Answer", "text": "The right panel moved from 360 to 432 while the left panel stayed at 360. Safari recorded a trusted wheel on the right and a later deliberate pointer-down on the field."}}, {"@type": "Question", "name": "What is the keyboard-dismiss assertion?", "acceptedAnswer": {"@type": "Answer", "text": "Once the Mac field has focus and the iPad keyboard is open, touching the remote view to dismiss the keyboard must produce no extra pointer-down on the host."}}]}
+</script>
+<script data-goatcounter="https://hexisteme.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<h1>My iPad Drag Reached the Mac as a Pointer-Down</h1>
+<p class="meta"><a href="../">← hexisteme</a> · <a href="./">notes</a> · 2026-12-02</p>
+<div class="note">In the full-desktop view, a physical iPad drag sent an unintended pointer-down and no wheel event. After changing gesture routing, a Mac Safari fixture recorded a wheel event on the intended panel, a field tap that focused it, and no extra press from dismissing the keyboard.</div>
+
+<p>I dragged a finger across a Mac desktop displayed on an iPad. The desktop was fitted to the screen and nothing moved. In the Mac's browser log, however, something <em>had</em> happened. Safari received a pointer-down aimed at no useful target. It received no wheel event from the short drag.</p>
+
+<p>A screen recording of the iPad would have made this look like a dead scroll gesture. The browser log showed a more specific problem. An input meant to scroll one panel had crossed the connection as the start of a click. Whether it appeared harmless depended on what happened to be under the finger.</p>
+
+<h2 id="same-finger-different-viewer-mode">Same finger, different viewer mode</h2>
+
+<p>The viewer can display a single Mac window or the whole desktop. In a selected window, a one-finger drag in direct-touch mode already scrolled the content under the finger. In the full-desktop view the gesture could be used to pan the <em>local</em> viewport. That's useful when the view is zoomed in. At fit scale there was nowhere for it to pan. A short movement could also meet the tap recognizer's threshold and send a press to the host.</p>
+
+<p>Moving the local viewport and scrolling the remote document are both reasonable responses to a finger moving across glass. They have different owners. For a reader at the bottom of a long panel, moving the client's viewport around the monitor won't reveal the rest of that document. The Mac application has to receive a scroll, and the scroll has to land over that panel.</p>
+
+<p>I changed the full-desktop input routing to use the same direct-touch capability check as the selected-window path. A touch-capable host gets one-finger scrolling anchored to the point first touched. Two fingers are assigned to moving or scaling the local view. View-only sessions and older hosts without touch support retain one-finger local panning. The host already understood a scroll at desktop coordinates, so the change belonged in the viewer.</p>
+
+<h2 id="give-the-wrong-panel-somewhere-to-scroll">Give the wrong panel somewhere to scroll</h2>
+
+<p>I tested the path on a physical iPad against a Safari page on the Mac. The page had independently scrollable left and right panels and a field that could receive focus. It recorded each panel's scroll offset along with wheel events, their target panel, pointer-downs and focus. Having two scrollable panels lets the test detect a coordinate error even when the host receives a perfectly good wheel event.</p>
+
+<p>These are the relevant observations from the final device run, in order.</p>
+
+<div class="table-scroll" role="region" aria-label="Table 1: Give the wrong panel somewhere to scroll" tabindex="0">
+<table>
+<thead><tr><th>Action</th><th>Mac Safari observation</th></tr></thead>
+<tbody>
+<tr><td>Start the fixture</td><td>Left and right offsets both read 360.</td></tr>
+<tr><td>Drag on the right panel</td><td>One trusted wheel on the right. The right offset reached 432 and the left stayed at 360.</td></tr>
+<tr><td>Tap the field</td><td>A pointer-down targeted the field, followed by focus.</td></tr>
+<tr><td>Touch the viewer to dismiss the keyboard</td><td>No additional pointer-down appeared on the Mac.</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>The page also records a sequence number with each event. The verifier starts at the last fixture load and checks that the sequence is continuous. Otherwise a wheel from a previous attempt could make a broken drag pass, or a gap in the log could hide the extra press we're looking for. The field press gives the verifier a boundary within that sequence. The wheels that count for the drag must arrive before it.</p>
+
+<p>I wouldn't encode 432 as the definition of success. It describes this run. The regression check asks whether the right panel moved enough to demonstrate scrolling while the left kept its original offset. It also checks where the wheel events landed. A handler that moves the right panel programmatically could satisfy an offset-only assertion. A handler that dispatches a wheel without moving any content could satisfy an event-only assertion. The fixture checks both consequences.</p>
+
+<p>The intentional field tap is a useful control. Disabling remote pointer input altogether would make the unwanted press disappear. It would also prevent the field from receiving focus. Playing the gestures in sequence distinguishes a fix for the drag from a viewer that has quietly stopped sending clicks.</p>
+
+<h2 id="the-next-tap-belongs-to-the-keyboard">The next tap belongs to the keyboard</h2>
+
+<p>When the iPad keyboard is open, a touch on the remote view has another local job. It dismisses the keyboard. Forwarding that same touch to the Mac would let the user press whatever happened to be behind it. In the device run, the view dismissed the keyboard and the field tap remained the only pointer-down recorded on the Mac.</p>
+
+<p>For an ordinary unsent draft, dismissing the keyboard leaves the text in the input bar. If a Mac field is being edited, the existing finish-editing path can send the remaining text. That's why the device assertion is phrased narrowly. It promises no extra pointer-down from the dismissal gesture. It doesn't promise an idle connection while a remote edit finishes.</p>
+
+<p>The simulator regression for full-desktop dragging failed before the change and passed afterward. On the physical iPad the receiving page supplied evidence for the one-finger route. Zoomed two-finger panning on that device and the physical iPhone path were still untested in this run. Neither path has a device trace from this run.</p>
+
+<p>If I had only the client screenshot, I could say the page looked still before the fix and moved afterward. With the host trace I can say which panel moved, which event reached it, and which later touch the Mac should never see. Those are concrete assertions I can keep when the viewer UI changes again.</p>
+
+<h2>FAQ</h2>
+<h3>What made the original gesture look like a no-op?</h3>
+<p>The desktop was fitted to the viewer. The short drag produced no wheel event on the host, and an unintended pointer-down hit no useful target.</p>
+<h3>What did the physical-device test observe?</h3>
+<p>The right panel moved from 360 to 432 while the left panel stayed at 360. Safari recorded a trusted wheel on the right and a later deliberate pointer-down on the field.</p>
+<h3>What is the keyboard-dismiss assertion?</h3>
+<p>Once the Mac field has focus and the iPad keyboard is open, touching the remote view to dismiss the keyboard must produce no extra pointer-down on the host.</p>
+
+<h2>Related notes</h2>
+<ul>
+<li><a href="./test-the-artifact-not-the-pipeline.html">The Renderer Dropped What the Script Ordered. Every Check Watched the Script.</a></li>
+<li><a href="./playwright-new-page-brought-chrome-to-front.html">Playwright&#x27;s new_page() Pulled Chrome to the Front. A Background Tab Alone Didn&#x27;t Fix It.</a></li>
+</ul>
+
+<div class="cta"><strong>Fixed your problem?</strong> Good — that's the whole point of this page. Every note on this site is free to read. I write one of these up whenever I hit a failure worth recording: agent-fleet operations, harness bugs, and the measurement that proved the fix. <strong><a href="https://hexisteme.beehiiv.com/?modal=signup&amp;utm_campaign=notes-engineering&amp;utm_content=the-ipad-drag-that-clicked-the-mac">The email list for these notes</a></strong> — no issue has gone out yet, so you would be on it before the first one.</div>
+
+<div class="foot"><a href="../">← hexisteme</a> · <a href="./">notes</a> · <a href="/about/">about</a> · <a href="/editorial-policy/">editorial policy</a> · <a href="/privacy-policy/">privacy</a> · <a href="/contact/">contact</a> · CC-BY 4.0</div>
+</body>
+</html>

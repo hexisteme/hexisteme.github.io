@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-7043920969859832">
+<title>How I Kept Reading History Intact While Rewriting Card Bodies — hexisteme notes</title>
+<meta name="description" content="After a copy edit, only 129 of 261 bundled cards still matched their old ID formula. A compatibility table kept the identifiers that existing installs knew.">
+<link rel="canonical" href="https://hexisteme.github.io/notes/keeping-reading-history-through-a-copy-edit.html">
+<meta name="robots" content="max-image-preview:large">
+<meta name="author" content="hexisteme">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How I Kept Reading History Intact While Rewriting Card Bodies">
+<meta property="og:description" content="After a copy edit, only 129 of 261 bundled cards still matched their old ID formula. A compatibility table kept the identifiers that existing installs knew.">
+<meta property="og:url" content="https://hexisteme.github.io/notes/keeping-reading-history-through-a-copy-edit.html">
+<meta property="og:site_name" content="hexisteme notes">
+<meta property="og:image" content="https://hexisteme.github.io/notes/og/keeping-reading-history-through-a-copy-edit.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:published_time" content="2026-12-02">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How I Kept Reading History Intact While Rewriting Card Bodies">
+<meta name="twitter:description" content="After a copy edit, only 129 of 261 bundled cards still matched their old ID formula. A compatibility table kept the identifiers that existing installs knew.">
+<meta name="twitter:image" content="https://hexisteme.github.io/notes/og/keeping-reading-history-through-a-copy-edit.png">
+<style>
+body{font:16px/1.75 -apple-system,system-ui,sans-serif;max-width:780px;margin:0 auto;padding:28px 24px;color:#1a1a1a}
+a{color:#0969da}h1{font-size:26px;line-height:1.3;margin-bottom:6px}h2{font-size:19px;margin-top:36px;border-bottom:1px solid #e8e8e8;padding-bottom:5px}h3{font-size:16px;margin-top:24px}
+code{background:#f6f8fa;border-radius:4px;padding:1px 6px;font-size:13.5px;font-family:ui-monospace,monospace}
+pre{background:#f6f8fa;border-radius:8px;padding:16px;overflow-x:auto;font-size:13.5px;font-family:ui-monospace,monospace;line-height:1.5}
+table{border-collapse:collapse;width:100%;margin:14px 0}th,td{border:1px solid #e0e0e0;padding:8px 12px;text-align:left}th{background:#f6f8fa;font-weight:600}
+.note{background:#f0f7ff;border-left:3px solid #0969da;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
+.warn{background:#fff8e1;border-left:3px solid #f0a500;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
+.meta{font-size:13px;color:#666}.foot{font-size:13px;color:#666;border-top:1px solid #e8e8e8;margin-top:40px;padding-top:14px}
+.cta{font-size:14px;color:#444;border-top:1px solid #e8e8e8;margin-top:32px;padding-top:16px}
+.aside{font-size:14px;color:#444;margin-top:16px}.offer{font-size:14px;color:#444;border-top:1px solid #e8e8e8;margin-top:16px;padding-top:16px}.table-scroll{overflow-x:auto;margin:14px 0}.table-scroll>table{margin:0}.table-scroll:focus-visible{outline:2px solid #0969da;outline-offset:2px}body{overflow-wrap:break-word}</style>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How I Kept Reading History Intact While Rewriting Card Bodies", "datePublished": "2026-12-02", "dateModified": "2026-12-02", "inLanguage": "en", "author": {"@type": "Person", "name": "hexisteme", "url": "https://hexisteme.github.io/"}, "about": "Preserving stored references when a bundled content catalog previously derived identifiers from editable text.", "image": "https://hexisteme.github.io/notes/og/keeping-reading-history-through-a-copy-edit.png", "publisher": {"@type": "Organization", "name": "hexisteme", "url": "https://hexisteme.github.io/"}}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What did the 129 out of 261 count measure?", "acceptedAnswer": {"@type": "Answer", "text": "It counted bundled cards whose frozen UUID still equaled the value computed from the current domain, title and body. It measured catalog compatibility, with no user histories in the calculation. The separate compatibility check passed for all 261 bundled cards."}}, {"@type": "Question", "name": "What does the app use as its lookup key?", "acceptedAnswer": {"@type": "Answer", "text": "The bundled catalog looks up a previously assigned UUID by domain, title and the tags in their existing order. If the key is absent, it falls back to the original content-based formula."}}, {"@type": "Question", "name": "Can a tag or title edit change the lookup?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Both are part of the key, and so is tag order. Preserving an ID through those edits requires mapping the new key to the previously assigned UUID."}}]}
+</script>
+<script data-goatcounter="https://hexisteme.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<h1>How I Kept Reading History Intact While Rewriting Card Bodies</h1>
+<p class="meta"><a href="../">← hexisteme</a> · <a href="./">notes</a> · 2026-12-02</p>
+<div class="note">I compared the frozen IDs of 261 bundled reading cards with IDs recalculated from their edited copy. Only 129 matched. A compatibility table lets the catalog return the previously assigned UUID when a card's body changes.</div>
+
+<p>In my reading app, fixing a sentence in a bundled card could change which card the app thought it was. Its UUID came from a hash of the domain, title and body. The formula gave the same answer every time it saw the same text. The reader's history, however, needed the same answer after the text changed.</p>
+
+<p>I had a chance to measure the difference during a copy edit. For each of the 261 bundled cards, a catalog test compared its frozen UUID with the one the old formula would produce from the current wording. Only 129 still matched. That count comes from a test over the catalog. It tells me how many references would still line up under the old formula. It tells me nothing about how many readers had opened any particular card.</p>
+
+<h2 id="the-reader-had-already-saved-the-answer">The reader had already saved the answer</h2>
+
+<p>A content-derived ID was convenient when building the catalog. Two entries could share a title and still have different bodies, so adding the body to the hash distinguished them. The trouble started once the resulting UUID became a durable reference. The app used it for reading history, planted cards and saved plans. An installed copy could already hold the previous value when a new catalog arrived.</p>
+
+<p>Imagine a card read yesterday. Today's catalog contains a smoother version of the final sentence. The old formula sees a different input and can produce a different ID. The history record can remain perfectly readable on disk while the lookup for today's card misses it. A database migration that faithfully preserves every byte of the history would do nothing to fix that mismatch.</p>
+
+<p>Minting a fresh UUID and keeping it stable from this release onward would have a similar problem. It would solve future edits while still leaving the previous reference behind. For a card that had already shipped, the value I needed was the one an existing installation could already know.</p>
+
+<h2 id="freeze-the-old-value-before-editing-the-words">Freeze the old value before editing the words</h2>
+
+<p>I recorded the assigned UUIDs in a compatibility table for the bundled catalog. Its lookup key combines the card's domain, title and ordered tags. Its value is the historical UUID. When loading a card, the app tries that lookup first. An unknown key still uses the old domain/title/body formula.</p>
+
+<pre><code>lookup key       = domain | title | ordered tags
+known key        -&gt; return the previously assigned UUID
+unknown key      -&gt; derive the UUID from domain, title and current body</code></pre>
+
+<p>The table lets an editor change the body without changing any stored reading records. Keeping old values when rebuilding the table is just as important as choosing its columns. The generator checks for duplicate lookup keys, retains existing mappings and calculates values only for missing entries. Its check mode can report a new card that has no mapping yet. A generator that recomputed every value from today's copy would quietly undo the migration on its next run.</p>
+
+<p>There is a limit hiding in that lookup key. Reordering the tags changes it. So does editing the title or moving the card to another domain. In those cases the new key needs an explicit mapping to the old UUID if it still represents the same card. A fallback makes a genuinely new card loadable, but a successful load alone says nothing about continuity. An automated check for missing entries is useful precisely because a reader could otherwise discover the break long after installation.</p>
+
+<h2 id="two-tests-that-fail-for-different-reasons">Two tests that fail for different reasons</h2>
+
+<p>The catalog-wide test checks that the table count matches the number of bundled cards, then looks up every card by its key and compares its actual UUID with the stored value. All 261 bundled cards resolved to their expected table entries in that test run. The per-card lookup matters. A table can have exactly the expected length while an obsolete entry takes the place of a missing one.</p>
+
+<p>A second test takes a real bundled card, appends a sentence to its body and resolves its ID again. Domain, title and tags are preserved. The edited card must receive the original card's UUID. This is the specific operation the editor needs to perform safely. The whole-catalog test catches a missing registration, while the copy-edit test catches an implementation that accidentally puts the body back in charge of identity.</p>
+
+<p>The 129 similarities with the old formula are diagnostic output. The passing criterion is that the app resolves each registered card to its frozen value. Expecting every newly calculated hash to equal the old one would make a legitimate copy edit fail the test. More importantly, it would test a property the reader never requested. The reader needs the saved reference to keep working.</p>
+
+<h2 id="similar-titles-answer-a-separate-question">Similar titles answer a separate question</h2>
+
+<p>The reading feed had another reason to compare cards. Two entries with different IDs could have titles that a reader experiences as the same, even when their spacing differs. The history filter can compare lowercased titles with whitespace removed, in addition to checking IDs. That helps the picker avoid offering a familiar-looking card again.</p>
+
+<p>It would be tempting to use that title comparison as the migration. A feed that suppresses a duplicate could appear fixed even while a planted card or a saved plan still points to a UUID the catalog no longer returns. The two tests have to stay separate. One asks whether the picker should show a card. The other asks whether a stored reference still names the same catalog entry after editing.</p>
+
+<p>For the next content change, I'd keep a fixture spanning a pair of releases. Take an ID the older app could save, load the edited card, and compare the actual lookup result to that saved value. In this catalog I can make that check before asking a reader to install an update.</p>
+
+<h2>FAQ</h2>
+<h3>What did the 129 out of 261 count measure?</h3>
+<p>It counted bundled cards whose frozen UUID still equaled the value computed from the current domain, title and body. It measured catalog compatibility, with no user histories in the calculation. The separate compatibility check passed for all 261 bundled cards.</p>
+<h3>What does the app use as its lookup key?</h3>
+<p>The bundled catalog looks up a previously assigned UUID by domain, title and the tags in their existing order. If the key is absent, it falls back to the original content-based formula.</p>
+<h3>Can a tag or title edit change the lookup?</h3>
+<p>Yes. Both are part of the key, and so is tag order. Preserving an ID through those edits requires mapping the new key to the previously assigned UUID.</p>
+
+<h2>Related notes</h2>
+<ul>
+<li><a href="./nondeterministic-system-prompt-voids-llm-cache.html">The Silent 10× Tax: How a Nondeterministic System Prompt Voids Your LLM Prompt Cache</a></li>
+<li><a href="./exclusion-lists-rot-define-populations-structurally.html">Exclusion Lists Managed by Name Always Rot. Mark the Population Instead.</a></li>
+</ul>
+
+<div class="cta"><strong>Fixed your problem?</strong> Good — that's the whole point of this page. Every note on this site is free to read. I write one of these up whenever I hit a failure worth recording: agent-fleet operations, harness bugs, and the measurement that proved the fix. <strong><a href="https://hexisteme.beehiiv.com/?modal=signup&amp;utm_campaign=notes-engineering&amp;utm_content=keeping-reading-history-through-a-copy-edit">The email list for these notes</a></strong> — no issue has gone out yet, so you would be on it before the first one.</div>
+
+<div class="foot"><a href="../">← hexisteme</a> · <a href="./">notes</a> · <a href="/about/">about</a> · <a href="/editorial-policy/">editorial policy</a> · <a href="/privacy-policy/">privacy</a> · <a href="/contact/">contact</a> · CC-BY 4.0</div>
+</body>
+</html>

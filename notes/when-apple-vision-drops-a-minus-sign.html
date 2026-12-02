@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-7043920969859832">
+<title>When Apple Vision Drops the Minus Sign in a Document Diff — hexisteme notes</title>
+<meta name="description" content="Apple Vision dropped the minus from a printed balance. Testing the document diff separately showed why joining a loose dash to a number can invent a change.">
+<link rel="canonical" href="https://hexisteme.github.io/notes/when-apple-vision-drops-a-minus-sign.html">
+<meta name="robots" content="max-image-preview:large">
+<meta name="author" content="hexisteme">
+<meta property="og:type" content="article">
+<meta property="og:title" content="When Apple Vision Drops the Minus Sign in a Document Diff">
+<meta property="og:description" content="Apple Vision dropped the minus from a printed balance. Testing the document diff separately showed why joining a loose dash to a number can invent a change.">
+<meta property="og:url" content="https://hexisteme.github.io/notes/when-apple-vision-drops-a-minus-sign.html">
+<meta property="og:site_name" content="hexisteme notes">
+<meta property="og:image" content="https://hexisteme.github.io/notes/og/when-apple-vision-drops-a-minus-sign.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:published_time" content="2026-12-02">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="When Apple Vision Drops the Minus Sign in a Document Diff">
+<meta name="twitter:description" content="Apple Vision dropped the minus from a printed balance. Testing the document diff separately showed why joining a loose dash to a number can invent a change.">
+<meta name="twitter:image" content="https://hexisteme.github.io/notes/og/when-apple-vision-drops-a-minus-sign.png">
+<style>
+body{font:16px/1.75 -apple-system,system-ui,sans-serif;max-width:780px;margin:0 auto;padding:28px 24px;color:#1a1a1a}
+a{color:#0969da}h1{font-size:26px;line-height:1.3;margin-bottom:6px}h2{font-size:19px;margin-top:36px;border-bottom:1px solid #e8e8e8;padding-bottom:5px}h3{font-size:16px;margin-top:24px}
+code{background:#f6f8fa;border-radius:4px;padding:1px 6px;font-size:13.5px;font-family:ui-monospace,monospace}
+pre{background:#f6f8fa;border-radius:8px;padding:16px;overflow-x:auto;font-size:13.5px;font-family:ui-monospace,monospace;line-height:1.5}
+table{border-collapse:collapse;width:100%;margin:14px 0}th,td{border:1px solid #e0e0e0;padding:8px 12px;text-align:left}th{background:#f6f8fa;font-weight:600}
+.note{background:#f0f7ff;border-left:3px solid #0969da;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
+.warn{background:#fff8e1;border-left:3px solid #f0a500;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
+.meta{font-size:13px;color:#666}.foot{font-size:13px;color:#666;border-top:1px solid #e8e8e8;margin-top:40px;padding-top:14px}
+.cta{font-size:14px;color:#444;border-top:1px solid #e8e8e8;margin-top:32px;padding-top:16px}
+.aside{font-size:14px;color:#444;margin-top:16px}.offer{font-size:14px;color:#444;border-top:1px solid #e8e8e8;margin-top:16px;padding-top:16px}.table-scroll{overflow-x:auto;margin:14px 0}.table-scroll>table{margin:0}.table-scroll:focus-visible{outline:2px solid #0969da;outline-offset:2px}body{overflow-wrap:break-word}</style>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "When Apple Vision Drops the Minus Sign in a Document Diff", "datePublished": "2026-12-02", "dateModified": "2026-12-02", "inLanguage": "en", "author": {"@type": "Person", "name": "hexisteme", "url": "https://hexisteme.github.io/"}, "about": "Handling missing and separated minus signs when comparing text recognized by Apple Vision.", "image": "https://hexisteme.github.io/notes/og/when-apple-vision-drops-a-minus-sign.png", "publisher": {"@type": "Organization", "name": "hexisteme", "url": "https://hexisteme.github.io/"}}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What did Vision actually return for the balance?", "acceptedAnswer": {"@type": "Answer", "text": "The printed line was Balance: -1,250.50 USD. The top recognized text was Balance: 1,250.50 USD in all four font samples for that line."}}, {"@type": "Question", "name": "Why leave a separated dash alone?", "acceptedAnswer": {"@type": "Answer", "text": "The same isolated mark occurs in date ranges, bullets and page decorations. In the regression cases, joining it to the next number invented a numeric change."}}, {"@type": "Question", "name": "Which sign change does the app still miss?", "acceptedAnswer": {"@type": "Answer", "text": "Comparing the recognized strings Balance - 100 and Balance 100 yields an identical result. The test records that limitation and the comparison screen directs readers back to the scan."}}]}
+</script>
+<script data-goatcounter="https://hexisteme.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<h1>When Apple Vision Drops the Minus Sign in a Document Diff</h1>
+<p class="meta"><a href="../">← hexisteme</a> · <a href="./">notes</a> · 2026-12-02</p>
+<div class="note">A rendered balance lost its minus sign in every font in my small Vision probe. Joining a loose dash to the next number recovered some signs but also turned date ranges and page decoration into numeric changes. The scan comparison now preserves attached signs in the tested cases and tells readers to check the original.</div>
+
+<p>I drew <code>Balance: -1,250.50 USD</code> in Helvetica and asked Apple Vision to read it. The result was <code>Balance: 1,250.50 USD</code>. The comma, decimal point and currency survived. The one mark that reversed the meaning of the line disappeared. I got the same result for that line in Times New Roman, Apple SD Gothic Neo and Hiragino Sans.</p>
+
+<p>This mattered in a scanning app where a reader can compare two documents and show only changes involving numbers. A reader looking for a changed balance has a good reason to use that filter. If both pages yield the same recognized string, the comparison has nothing to highlight. And if a separator gets attached to the wrong number, the filter can send the reader to a change that exists only in the app.</p>
+
+<h2 id="a-probe-with-the-original-still-in-hand">A probe with the original still in hand</h2>
+
+<p>I rendered eight short lines in each of the four fonts. I ran a <code>VNRecognizeTextRequest</code> at the accurate recognition level with language correction enabled and Korean, English and Japanese as the recognition languages. For each line I kept the input beside the top recognized text. Rendering the line myself meant I could answer a question that a pair of OCR outputs alone couldn't settle. I knew exactly which marks were in the image.</p>
+
+<p>Here are three excerpts from the Helvetica run.</p>
+
+<div class="table-scroll" role="region" aria-label="Table 1: A probe with the original still in hand" tabindex="0">
+<table>
+<thead><tr><th>Printed</th><th>Recognized</th></tr></thead>
+<tbody>
+<tr><td><code>Balance: -1,250.50 USD</code></td><td><code>Balance: 1,250.50 USD</code></td></tr>
+<tr><td><code>Refund -$100.00   Discount -$5</code></td><td><code>Refund-$100.00 Discount-$5</code></td></tr>
+<tr><td><code>- 3 -</code></td><td><code>- 3-</code></td></tr>
+</tbody>
+</table>
+</div>
+
+<p>The refund still contained a minus before each dollar sign. The change was where the whitespace landed. A parser that splits on whitespace and looks for tokens beginning with a sign could walk right past the first refund. In the page-number example the trailing dash moved next to the digit. Its new position gave it no new meaning. The reader could still see a page decoration.</p>
+
+<p>Those are different failures. For the refund, the string still carries evidence a parser can use. For the balance, the top recognized string contains precisely the characters you would expect from a positive balance. A rule that supplies a missing minus there would make the same change to a genuinely positive source line. The four fonts are a handy way to reproduce this example. They don't tell me how often it happens on customer scans.</p>
+
+<h2 id="the-rule-that-made-a-date-look-like-an-amount">The rule that made a date look like an amount</h2>
+
+<p>An earlier change joined a standalone dash to the number that followed it. That gave the parser a way to handle a minus read with an extra space. The problem surfaced when the same code saw dates and lists. Consider the text between the endpoints of this range.</p>
+
+<pre><code>2026.12.01 - 2026.12.31
+2026.12.01 – 2026.12.31</code></pre>
+
+<p>Both lines name the same dates. Only the separator changed. If a tokenizer consumes the first line's dash as the sign of the second endpoint, a typographic edit looks like a numeric one. A line ending in a dash followed by a date on the next line exposed the same assumption. A page printed as <code>- 3 -</code> supplied an even shorter test case. I'd have to explain to a reader why cleaning up a page number changed an amount.</p>
+
+<p>The placement of the filter also matters. A reader can ask for all text edits or narrow the results to numeric changes. Seeing a change in the first list doesn't establish that it belongs in the second. My test for the identifier checks both outputs, so a revision that simply hides the entire text edit would fail for a different reason.</p>
+
+<p>I took out the rule that merged a lone dash. I kept the narrower cases where there was still a clue in the token. The regression suite compares <code>Refund-$100.00</code> with a positive refund, and checks that removing the sign counts as a numeric change. It also checks a minus glued between a Korean label and an amount. A dash within an identifier such as <code>A-1</code> has a different job. Changing that identifier can still be a text edit without promoting it into the numbers filter.</p>
+
+<h2 id="a-test-for-the-amount-we-still-miss">A test for the amount we still miss</h2>
+
+<p>Two regression expectations describe the compromise more precisely than a claim about improved accuracy.</p>
+
+<div class="table-scroll" role="region" aria-label="Table 2: A test for the amount we still miss" tabindex="0">
+<table>
+<thead><tr><th>Inputs to the comparison</th><th>Recorded expectation</th></tr></thead>
+<tbody>
+<tr><td>A date range with a hyphen, then the same range with an en dash</td><td>The range compares as identical.</td></tr>
+<tr><td><code>Balance - 100</code>, then <code>Balance 100</code></td><td>These also compare as identical. A genuine separated sign can be missed.</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>The comparison tests for the attached sign, lone dash and separated sign all passed on these text inputs. The second assertion is uncomfortable to read in a passing suite. That's why I kept it. It tells the next person exactly which case to revisit if the comparison gains another source of evidence. A change that handles the separated balance also has to pass the date, bullet, page-number and line-break examples. Testing only the balance would bring back the bug that prompted the rollback.</p>
+
+<p>The screen now warns that recognition can miss small symbols such as a minus and directs the reader to check the original. That matters especially when the numbers filter is empty. A quiet comparison can mean the recognized amounts match. In the balance probe, the pixels retained a distinction that the strings had already lost.</p>
+
+<p>For another document diff, I'd keep two small fixtures beside the parser tests. One would start from an image with a known printed sign and record what recognition actually delivered. The other would start from that delivered text and check what the comparison reported. They answer different debugging questions. The first tells me where the sign went. The second tells me whether the app made an additional mistake with what it received.</p>
+
+<h2>FAQ</h2>
+<h3>What did Vision actually return for the balance?</h3>
+<p>The printed line was Balance: -1,250.50 USD. The top recognized text was Balance: 1,250.50 USD in all four font samples for that line.</p>
+<h3>Why leave a separated dash alone?</h3>
+<p>The same isolated mark occurs in date ranges, bullets and page decorations. In the regression cases, joining it to the next number invented a numeric change.</p>
+<h3>Which sign change does the app still miss?</h3>
+<p>Comparing the recognized strings Balance - 100 and Balance 100 yields an identical result. The test records that limitation and the comparison screen directs readers back to the scan.</p>
+
+<h2>Related notes</h2>
+<ul>
+<li><a href="./the-dedicated-ocr-engine-lost-to-the-general-model.html">The Dedicated OCR Engine Lost to the General-Purpose Model — 300x Slower</a></li>
+<li><a href="./python-int-vs-round-made-a-sound-cue-silent.html">Python int() Versus round() Made a Sound Cue Measure Silent, and My Mixer Boosted It 12 dB</a></li>
+</ul>
+
+<div class="cta"><strong>Fixed your problem?</strong> Good — that's the whole point of this page. Every note on this site is free to read. I write one of these up whenever I hit a failure worth recording: agent-fleet operations, harness bugs, and the measurement that proved the fix. <strong><a href="https://hexisteme.beehiiv.com/?modal=signup&amp;utm_campaign=notes-engineering&amp;utm_content=when-apple-vision-drops-a-minus-sign">The email list for these notes</a></strong> — no issue has gone out yet, so you would be on it before the first one.</div>
+
+<div class="foot"><a href="../">← hexisteme</a> · <a href="./">notes</a> · <a href="/about/">about</a> · <a href="/editorial-policy/">editorial policy</a> · <a href="/privacy-policy/">privacy</a> · <a href="/contact/">contact</a> · CC-BY 4.0</div>
+</body>
+</html>
