@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<title>오늘의 피냐루 — 궁합 초대</title>
+<meta name="apple-itunes-app" content="app-id=6821624916">
+<meta name="description" content="친구가 궁합을 보자고 했어요. 오늘의 피냐루 앱에서 열면 재미로 보는 궁합 점수가 나와요.">
+<meta property="og:title" content="오늘의 피냐루 — 궁합 초대">
+<meta property="og:description" content="친구가 궁합을 보자고 했어요. 앱에서 열면 재미로 보는 궁합 점수가 나와요.">
+<link rel="canonical" href="https://hexisteme.github.io/photoview/match/">
+<!-- 초대 코드는 주소의 # 뒤(조각)에만 있다. 브라우저는 조각을 서버로 보내지 않고, 이 페이지도 조각을 어디로도 보내지 않는다.
+     네트워크 호출·분석 태그·바깥 스크립트 없음. 아래 스크립트는 조각 모양을 확인해 앱 스킴 버튼 주소에만 붙인다. -->
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; line-height: 1.6;
+    background: #FBF6EC; color: #2B2622; }
+  main { width: 100%; max-width: 420px; background: #FFFDF8; border: 1px solid #EADFCB; border-radius: 22px; padding: 28px 24px; text-align: center; }
+  h1 { font-size: 1.4rem; margin: 0 0 6px; }
+  .sub { color: #6E645B; margin: 0 0 18px; word-break: keep-all; }
+  .cta { display: block; padding: 15px; border-radius: 14px; background: #E86F6F; color: #fff; font-weight: 700; text-decoration: none; margin: 10px 0; }
+  .cta-secondary { display: block; padding: 13px; border-radius: 14px; border: 1px solid #D9CBB4; color: #2B2622; text-decoration: none; margin: 10px 0; }
+  .note { font-size: 0.85rem; color: #6E645B; text-align: left; background: #F5EEDF; border-radius: 14px; padding: 12px 14px; margin: 16px 0 0; word-break: keep-all; }
+  .tip { font-size: 0.8rem; color: #8B8076; margin-top: 12px; word-break: keep-all; }
+  .en { font-size: 0.78rem; color: #8B8076; margin-top: 14px; border-top: 1px solid #EADFCB; padding-top: 12px; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #1E1B18; color: #F3ECE2; }
+    main { background: #2A2622; border-color: #443D36; }
+    .sub, .note, .tip, .en { color: #C9BFB3; }
+    .note { background: #36302A; }
+    .cta-secondary { color: #F3ECE2; border-color: #5A5047; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>궁합 보러 올래요?</h1>
+  <p class="sub">친구가 오늘의 피냐루에서 궁합 링크를 보냈어요. 앱에서 열면 두 사람의 재미로 보는 궁합 점수가 나와요.</p>
+
+  <!-- 카카오톡 안 브라우저는 Universal Link를 앱으로 넘기지 않을 때가 있어, 누르는 앱 스킴 버튼을 둔다(자동 이동 없음). -->
+  <a id="open-app" class="cta" href="pinyaru://match" hidden>오늘의 피냐루 앱에서 열기</a>
+  <p id="broken" class="tip" hidden>링크가 잘린 것 같아요. 보낸 사람에게 링크를 다시 받아 주세요.</p>
+  <a class="cta-secondary" href="https://apps.apple.com/kr/app/id6821624916">App Store에서 오늘의 피냐루 받기</a>
+
+  <p class="note">이 링크에는 보낸 사람의 일주와 띠만 담겨 있어요. 생일·태어난 시각·이름은 담기지 않아요.
+    이 페이지는 링크 내용을 어디로도 보내지 않아요. 앱을 받은 뒤에는 이 링크를 한 번 더 눌러 주세요.</p>
+  <p class="tip">카카오톡에서 앱이 열리지 않으면 오른쪽 위 ⋯ 메뉴 → <b>'Safari로 열기'</b> 뒤 다시 눌러 주세요.</p>
+
+  <p class="en" lang="en">A friend sent you a compatibility link from Finyaru Today. Open it in the app to see your just-for-fun compatibility score.
+    The link holds only the sender's day pillar and zodiac sign — no birthday, birth time or name — and this page sends it nowhere.
+    In KakaoTalk, use ⋯ → Open in Safari if the app doesn't open.</p>
+</main>
+<script>
+  // 앱 InviteCode와 같은 규칙: v1.<일주 0~59>.<띠 0~11>.<검사 숫자>, 앞자리 0 없음, 자리마다 무게 7·3·9·1(10과 서로소).
+  function validInviteHash(hash) {
+    var m = /^#v1\.(0|[1-9]\d?)\.(0|[1-9]\d?)\.(\d)$/.exec(hash);
+    if (!m) return false;
+    var day = Number(m[1]), zodiac = Number(m[2]), check = Number(m[3]);
+    if (day > 59 || zodiac > 11) return false;
+    var expected = (7 * Math.floor(day / 10) + 3 * (day % 10) + 9 * Math.floor(zodiac / 10) + zodiac % 10 + 1) % 10;
+    return expected === check;
+  }
+  function showInvite() {
+    var button = document.getElementById('open-app');
+    var broken = document.getElementById('broken');
+    if (validInviteHash(location.hash)) {
+      button.setAttribute('href', 'pinyaru://match' + location.hash);
+      button.hidden = false;
+      broken.hidden = true;
+    } else {
+      button.setAttribute('href', 'pinyaru://match');
+      button.hidden = true;
+      broken.hidden = false;
+    }
+  }
+  showInvite();
+  window.addEventListener('hashchange', showInvite);
+</script>
+</body>
+</html>

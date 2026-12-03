@@ -25,6 +25,19 @@
             "comment": "GH Pages 301 trailing-slash 변형 대응"
           }
         ]
+      },
+      {
+        "appIDs": ["3JUTK5JBLY.com.hexisteme.photoview"],
+        "components": [
+          {
+            "/": "/photoview/match/*",
+            "comment": "오늘의 피냐루 궁합 초대 — 코드는 # 조각(v1.일주.띠.검사)에만 있고 서버로 가지 않음 (2026-12-03)"
+          },
+          {
+            "/": "/photoview/match",
+            "comment": "GH Pages 301 trailing-slash 변형 대응"
+          }
+        ]
       }
     ]
   }
