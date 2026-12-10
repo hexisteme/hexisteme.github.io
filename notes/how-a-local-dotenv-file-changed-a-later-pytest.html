@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-7043920969859832">
+<title>How a Local .env File Changed a Later pytest Test — hexisteme notes</title>
+<meta name="description" content="A script import loaded an operator&#x27;s .env into pytest. Two small tests showed how to block the real file while keeping temporary configuration fixtures useful.">
+<link rel="canonical" href="https://hexisteme.github.io/notes/how-a-local-dotenv-file-changed-a-later-pytest.html">
+<meta name="robots" content="max-image-preview:large">
+<meta name="author" content="hexisteme">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How a Local .env File Changed a Later pytest Test">
+<meta property="og:description" content="A script import loaded an operator&#x27;s .env into pytest. Two small tests showed how to block the real file while keeping temporary configuration fixtures useful.">
+<meta property="og:url" content="https://hexisteme.github.io/notes/how-a-local-dotenv-file-changed-a-later-pytest.html">
+<meta property="og:site_name" content="hexisteme notes">
+<meta property="og:image" content="https://hexisteme.github.io/notes/og/how-a-local-dotenv-file-changed-a-later-pytest.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:published_time" content="2026-12-11">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How a Local .env File Changed a Later pytest Test">
+<meta name="twitter:description" content="A script import loaded an operator&#x27;s .env into pytest. Two small tests showed how to block the real file while keeping temporary configuration fixtures useful.">
+<meta name="twitter:image" content="https://hexisteme.github.io/notes/og/how-a-local-dotenv-file-changed-a-later-pytest.png">
+<style>
+body{font:16px/1.75 -apple-system,system-ui,sans-serif;max-width:780px;margin:0 auto;padding:28px 24px;color:#1a1a1a}
+a{color:#0969da}h1{font-size:26px;line-height:1.3;margin-bottom:6px}h2{font-size:19px;margin-top:36px;border-bottom:1px solid #e8e8e8;padding-bottom:5px}h3{font-size:16px;margin-top:24px}
+code{background:#f6f8fa;border-radius:4px;padding:1px 6px;font-size:13.5px;font-family:ui-monospace,monospace}
+pre{background:#f6f8fa;border-radius:8px;padding:16px;overflow-x:auto;font-size:13.5px;font-family:ui-monospace,monospace;line-height:1.5}
+table{border-collapse:collapse;width:100%;margin:14px 0}th,td{border:1px solid #e0e0e0;padding:8px 12px;text-align:left}th{background:#f6f8fa;font-weight:600}
+.note{background:#f0f7ff;border-left:3px solid #0969da;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
+.warn{background:#fff8e1;border-left:3px solid #f0a500;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
+.meta{font-size:13px;color:#666}.foot{font-size:13px;color:#666;border-top:1px solid #e8e8e8;margin-top:40px;padding-top:14px}
+.cta{font-size:14px;color:#444;border-top:1px solid #e8e8e8;margin-top:32px;padding-top:16px}
+.aside{font-size:14px;color:#444;margin-top:16px}.offer{font-size:14px;color:#444;border-top:1px solid #e8e8e8;margin-top:16px;padding-top:16px}.table-scroll{overflow-x:auto;margin:14px 0}.table-scroll>table{margin:0}.table-scroll:focus-visible{outline:2px solid #0969da;outline-offset:2px}body{overflow-wrap:break-word}</style>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How a Local .env File Changed a Later pytest Test", "datePublished": "2026-12-11", "dateModified": "2026-12-11", "inLanguage": "en", "author": {"@type": "Person", "name": "hexisteme", "url": "https://hexisteme.github.io/"}, "about": "Tracking process-wide environment changes across Python imports and testing a narrowly scoped dotenv guard.", "image": "https://hexisteme.github.io/notes/og/how-a-local-dotenv-file-changed-a-later-pytest.png", "publisher": {"@type": "Organization", "name": "hexisteme", "url": "https://hexisteme.github.io/"}}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why did a clean checkout still see the setting?", "acceptedAnswer": {"@type": "Answer", "text": "The configuration root lived outside the checkout. An imported script loaded that file into the same Python process that ran the later test."}}, {"@type": "Question", "name": "Why put the guard at the shared reader?", "acceptedAnswer": {"@type": "Answer", "text": "Both the environment loader and the single-value lookup used it. Blocking the operator file there left temporary files available to tests of parsing behavior."}}, {"@type": "Question", "name": "What can the import regression miss?", "acceptedAnswer": {"@type": "Answer", "text": "It compares environment variable names, so a change to an existing value is invisible. It also skips when the operator file is absent."}}]}
+</script>
+<script data-goatcounter="https://hexisteme.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<h1>How a Local .env File Changed a Later pytest Test</h1>
+<p class="meta"><a href="../">← hexisteme</a> · <a href="./">notes</a> · 2026-12-11</p>
+<div class="note">A script imported early in a pytest run read an operator configuration file into the process environment. Guarding the shared reader at that specific path preserved temporary fixtures and removed the order-dependent digest failure in the recorded checkout.</div>
+
+<p>One daily digest budget test failed in a clean checkout. Whether it failed depended on what had run before it. The clue was an earlier script import. It could change the configuration for everything else in the pytest process.</p>
+
+<p>The checkout was clean in the Git sense. The application also had a configuration root outside that checkout. My operator settings lived there, including a feature flag that changed the digest's behavior. Importing a top-level script ran the application's dotenv loader. By the time the budget test executed, the value was already in the process environment. The test didn't have to open a file or import the offending script to see it.</p>
+
+<h2 id="a-setting-can-outlive-the-function-that-loaded-it">A setting can outlive the function that loaded it</h2>
+
+<p>For each key/value pair in the file, the loader leaves an existing environment value alone and inserts the file value if the key is absent. That second case affected the suite. Returning from the loader doesn't undo that insertion. Every later environment lookup in the same process sees the new entry until something removes it.</p>
+
+<p>This changed the debugging question. Searching the failing test for file access only tells me how that test obtains its inputs. I also have to ask who last wrote those inputs. In a suite that imports scripts as modules, the answer can be top-level code that ran before the test body ever started. Running a single test in a fresh interpreter changes that history.</p>
+
+<h2 id="keep-fixture-files-readable">Keep fixture files readable</h2>
+
+<p>There were two callers worth protecting. One loaded entries into the environment. Another read an individual setting directly from the file. Stubbing the higher-level loader would have left the second path open. Disabling all dotenv reads in tests would have allowed a broken fixture parser to go undetected.</p>
+
+<p>Both calls went through one file reader. In the test bootstrap I captured the operator file path and wrapped that reader. A request for the captured path sees no entries. A request for another root goes to the original reader. Capturing the protected path before a test changes the active root matters. If the guard recomputed what to protect from the current fixture root, it could end up blocking the very file the test was meant to read.</p>
+
+<p>I tested the distinction without an operator file. I created two temporary roots, each with a dotenv file containing the same dummy key and a different value. I removed that key from the test environment, then assigned the first file the role of the protected path.</p>
+
+<div class="table-scroll" role="region" aria-label="Table 1: Keep fixture files readable" tabindex="0">
+<table>
+<thead><tr><th>Active root</th><th>Operation</th><th>Expected observation</th></tr></thead>
+<tbody>
+<tr><td>Protected temporary root</td><td>Load entries, then try a direct lookup</td><td>No new environment entry and no file value</td></tr>
+<tr><td>Other temporary root</td><td>Load entries</td><td>The dummy key appears with the other fixture's value</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>For a quick way to see the underlying behavior, this small example uses an ordinary dictionary. Python's <code>setdefault</code> illustrates the two outcomes without changing the test runner's actual environment.</p>
+
+<pre><code>env = {}
+env.setdefault(&quot;EXAMPLE_FEATURE&quot;, &quot;from-file&quot;)
+assert env[&quot;EXAMPLE_FEATURE&quot;] == &quot;from-file&quot;
+
+env[&quot;EXAMPLE_FEATURE&quot;] = &quot;from-shell&quot;
+env.setdefault(&quot;EXAMPLE_FEATURE&quot;, &quot;from-file&quot;)
+assert env[&quot;EXAMPLE_FEATURE&quot;] == &quot;from-shell&quot;</code></pre>
+
+<p>The first assertion is the case that contaminated the later test. The second explains why a machine that already exports a setting may give a different result without reading different application code. The dummy values illustrate the behavior without exposing any settings from the real file.</p>
+
+<p>Both rows matter. A wrapper that always returned an empty list would pass the first row. The second row makes that shortcut fail. This test is the part I can run on a clean CI worker where the operator file has never existed.</p>
+
+<h2 id="make-the-original-import-happen-again">Make the original import happen again</h2>
+
+<p>A separate regression exercises the real import path when the operator file is present. Python caches imported modules, so simply writing another import statement might execute none of the code under test. The check snapshots the <strong>names</strong> in the environment, removes the specific script from the module cache for the test, and imports it again. It collects newly appearing names, removes those additions for the check, and asserts that the set was empty. No values from the operator file need to appear in a failure message.</p>
+
+<p>Removing the guard made the regression fail. Restoring it gave me a full run of 3,071 passing tests in the clean checkout with the real external root, where the earlier run had produced the digest failure. The integration check skips when the real file is absent. That's why I kept the synthetic two-root test alongside it. The absence of a file is an easy way for a guard around that file to look effective.</p>
+
+<p>This deals with one route into the process. A feature flag exported by the shell before pytest starts is already present. A direct open that bypasses the shared reader, or a program started in another process, needs its own treatment. Comparing names also won't catch a writer changing the value of an existing key. For this loader, adding a missing key was precisely the behavior I needed to catch.</p>
+
+<p>The next time a deterministic calculation becomes order-dependent in a suite, I'll start with a narrower experiment. Identify the import suspected of changing the process, force its top-level code to run once, then compare the relevant state immediately before and after. Here that put the repair at the first shared read of the operator file and let the digest test go back to testing its budget.</p>
+
+<h2>FAQ</h2>
+<h3>Why did a clean checkout still see the setting?</h3>
+<p>The configuration root lived outside the checkout. An imported script loaded that file into the same Python process that ran the later test.</p>
+<h3>Why put the guard at the shared reader?</h3>
+<p>Both the environment loader and the single-value lookup used it. Blocking the operator file there left temporary files available to tests of parsing behavior.</p>
+<h3>What can the import regression miss?</h3>
+<p>It compares environment variable names, so a change to an existing value is invisible. It also skips when the operator file is absent.</p>
+
+<h2>Related notes</h2>
+<ul>
+<li><a href="./pytest-full-run-failed-every-test-passed.html">pytest Failed. Every Collected Test Still Had a Passing Run.</a></li>
+<li><a href="./why-my-correct-config-value-was-being-ignored.html">Why My Correct Config Value Was Being Ignored</a></li>
+</ul>
+
+<div class="cta"><strong>Fixed your problem?</strong> Good — that's the whole point of this page. Every note on this site is free to read. I write one of these up whenever I hit a failure worth recording: agent-fleet operations, harness bugs, and the measurement that proved the fix. <strong><a href="https://hexisteme.beehiiv.com/?modal=signup&amp;utm_campaign=notes-engineering&amp;utm_content=how-a-local-dotenv-file-changed-a-later-pytest">The email list for these notes</a></strong> — no issue has gone out yet, so you would be on it before the first one.</div>
+
+<div class="foot"><a href="../">← hexisteme</a> · <a href="./">notes</a> · <a href="/about/">about</a> · <a href="/editorial-policy/">editorial policy</a> · <a href="/privacy-policy/">privacy</a> · <a href="/contact/">contact</a> · CC-BY 4.0</div>
+</body>
+</html>

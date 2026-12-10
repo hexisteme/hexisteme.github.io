@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-7043920969859832">
+<title>When a Sleeping Worker Looks Like a Broken Tunnel — hexisteme notes</title>
+<meta name="description" content="A worker allowed to be offline shared an alarm with a broken tunnel. Three timestamped observations show when to wait, when to alert and how to verify recovery.">
+<link rel="canonical" href="https://hexisteme.github.io/notes/when-a-sleeping-worker-looks-like-a-broken-tunnel.html">
+<meta name="robots" content="max-image-preview:large">
+<meta name="author" content="hexisteme">
+<meta property="og:type" content="article">
+<meta property="og:title" content="When a Sleeping Worker Looks Like a Broken Tunnel">
+<meta property="og:description" content="A worker allowed to be offline shared an alarm with a broken tunnel. Three timestamped observations show when to wait, when to alert and how to verify recovery.">
+<meta property="og:url" content="https://hexisteme.github.io/notes/when-a-sleeping-worker-looks-like-a-broken-tunnel.html">
+<meta property="og:site_name" content="hexisteme notes">
+<meta property="og:image" content="https://hexisteme.github.io/notes/og/when-a-sleeping-worker-looks-like-a-broken-tunnel.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:published_time" content="2026-12-11">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="When a Sleeping Worker Looks Like a Broken Tunnel">
+<meta name="twitter:description" content="A worker allowed to be offline shared an alarm with a broken tunnel. Three timestamped observations show when to wait, when to alert and how to verify recovery.">
+<meta name="twitter:image" content="https://hexisteme.github.io/notes/og/when-a-sleeping-worker-looks-like-a-broken-tunnel.png">
+<style>
+body{font:16px/1.75 -apple-system,system-ui,sans-serif;max-width:780px;margin:0 auto;padding:28px 24px;color:#1a1a1a}
+a{color:#0969da}h1{font-size:26px;line-height:1.3;margin-bottom:6px}h2{font-size:19px;margin-top:36px;border-bottom:1px solid #e8e8e8;padding-bottom:5px}h3{font-size:16px;margin-top:24px}
+code{background:#f6f8fa;border-radius:4px;padding:1px 6px;font-size:13.5px;font-family:ui-monospace,monospace}
+pre{background:#f6f8fa;border-radius:8px;padding:16px;overflow-x:auto;font-size:13.5px;font-family:ui-monospace,monospace;line-height:1.5}
+table{border-collapse:collapse;width:100%;margin:14px 0}th,td{border:1px solid #e0e0e0;padding:8px 12px;text-align:left}th{background:#f6f8fa;font-weight:600}
+.note{background:#f0f7ff;border-left:3px solid #0969da;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
+.warn{background:#fff8e1;border-left:3px solid #f0a500;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
+.meta{font-size:13px;color:#666}.foot{font-size:13px;color:#666;border-top:1px solid #e8e8e8;margin-top:40px;padding-top:14px}
+.cta{font-size:14px;color:#444;border-top:1px solid #e8e8e8;margin-top:32px;padding-top:16px}
+.aside{font-size:14px;color:#444;margin-top:16px}.offer{font-size:14px;color:#444;border-top:1px solid #e8e8e8;margin-top:16px;padding-top:16px}.table-scroll{overflow-x:auto;margin:14px 0}.table-scroll>table{margin:0}.table-scroll:focus-visible{outline:2px solid #0969da;outline-offset:2px}body{overflow-wrap:break-word}</style>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "When a Sleeping Worker Looks Like a Broken Tunnel", "datePublished": "2026-12-11", "dateModified": "2026-12-11", "inLanguage": "en", "author": {"@type": "Person", "name": "hexisteme", "url": "https://hexisteme.github.io/"}, "about": "Using timestamped host and port observations to monitor an optional worker across dashboard views.", "image": "https://hexisteme.github.io/notes/og/when-a-sleeping-worker-looks-like-a-broken-tunnel.png", "publisher": {"@type": "Organization", "name": "hexisteme", "url": "https://hexisteme.github.io/"}}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What does standby mean for an unreachable worker?", "acceptedAnswer": {"@type": "Answer", "text": "The operating policy allows this worker to be offline. An unreachable sample fits that policy but does not prove the machine is powered down."}}, {"@type": "Question", "name": "Why give a closed port a pending state?", "acceptedAnswer": {"@type": "Answer", "text": "The first closed sample on a reachable host may be transient. A second counted closed sample at least 240 seconds later changes the state to fault under normal increasing timestamps."}}, {"@type": "Question", "name": "How did you verify recovery?", "acceptedAnswer": {"@type": "Answer", "text": "The sampler recorded the forwarded ports open again, and an HTTP request through the restored path returned 200."}}]}
+</script>
+<script data-goatcounter="https://hexisteme.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<h1>When a Sleeping Worker Looks Like a Broken Tunnel</h1>
+<p class="meta"><a href="../">← hexisteme</a> · <a href="./">notes</a> · 2026-12-11</p>
+<div class="note">A powered-down optional worker and a reachable worker with closed forwarded ports need different dashboard states. A controlled interruption produced a pending observation, a fault on a later sample and a verified HTTP response after recovery.</div>
+
+<p>A workstation I use for occasional jobs is supposed to be off when nobody needs it. Its dashboard can make that look remarkably like an incident. The forwarded ports close when the machine goes away. They also close when the machine is up and its forwarding job has failed. In one case I'd like to leave the machine asleep. In the other I'd like to repair the tunnel.</p>
+
+<p>An agy review of the dashboard turned up a second symptom. The service row, the project tile and the jobs tab could tell different stories about the same tunnel. Refreshing all three was a poor way to decide whether the next job would work. I needed a policy for an optional machine, an observation that could distinguish the two cases, and a way to make the views agree.</p>
+
+<h2 id="give-the-first-failed-observation-a-name">Give the first failed observation a name</h2>
+
+<p>The sampler records whether it can reach the host and whether the expected local forwarded ports are open. The dashboard reads that saved observation. Opening a second tab should not count as another sample. Here is the classification for this particular worker when the observation is fresh.</p>
+
+<div class="table-scroll" role="region" aria-label="Table 1: Give the first failed observation a name" tabindex="0">
+<table>
+<thead><tr><th>Host</th><th>Forwarded ports</th><th>What the dashboard says</th></tr></thead>
+<tbody>
+<tr><td>Unreachable</td><td>No usable evidence about the remote service</td><td>Standby, allowed by the worker's policy</td></tr>
+<tr><td>Reachable</td><td>Expected ports open</td><td>OK</td></tr>
+<tr><td>Reachable</td><td>Closed on the first observation</td><td>Pending</td></tr>
+<tr><td>Reachable</td><td>Closed again in a counted sample at least 240 seconds later</td><td>Fault</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Standby makes a modest claim. I have physically checked this worker while it was off and seen the standby state. An unreachable observation on its own can't tell me who turned it off, whether it lost power, or whether a network path broke. For a machine that must be available all day, using the same policy would hide an incident.</p>
+
+<p>The observation has an expiry as well. With no usable observation or one older than 15 minutes, the application falls back to its previous monitoring rules. Leaving a green result on screen indefinitely would make the monitoring service's own failure look like a healthy worker.</p>
+
+<h2 id="interrupt-the-tunnel-with-the-worker-still-on">Interrupt the tunnel with the worker still on</h2>
+
+<p>Turning the worker off exercises the standby branch. For the failure branch I needed the host to stay reachable while the tunnel was interrupted. These are the observations from that run.</p>
+
+<div class="table-scroll" role="region" aria-label="Table 2: Interrupt the tunnel with the worker still on" tabindex="0">
+<table>
+<thead><tr><th>Local time</th><th>What the sampler or the request observed</th></tr></thead>
+<tbody>
+<tr><td>13:04:34</td><td>Host reachable, forwarded ports closed. First closed observation, pending.</td></tr>
+<tr><td>13:09:58</td><td>Host still reachable, ports still closed. Second counted observation, fault.</td></tr>
+<tr><td>13:15:08</td><td>Configuration restored, ports open and state OK. An HTTP check returned 200.</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Five minutes and 24 seconds elapsed between the first closed observation and the fault. I don't know exactly when a user would first have encountered the outage, so I wouldn't use that interval as a detection-time promise. A failure that begins and ends between polls can disappear from this monitor entirely. I kept the HTTP request in the recovery check because an open listening port by itself says little about what a client can do through it.</p>
+
+<h2 id="carry-the-reason-along-with-the-status">Carry the reason along with the status</h2>
+
+<p>There was still a route to a misleading screen. An explicitly disabled job and a job that had become unloaded could both appear as “off.” In a check involving an unloaded job, one view could report pending or fault while the other views still said off. A running job with a broken connection can fail too. Job lifecycle and tunnel health answer different questions.</p>
+
+<p>The fix preserved the explicitly disabled state and applied the sampled health state and its reason to an unloaded job where that distinction mattered. I could then look at the project tile and understand why the service row was asking me to intervene. A useful regression check reads each surface for the same observation and compares the reason as well as the status. Two matching warning colors aren't enough if one means “intentionally disabled” and the other means “forwarding failed.”</p>
+
+<h2 id="what-i-d-keep-in-a-regression-fixture">What I'd keep in a regression fixture</h2>
+
+<p>I'd start a fixture with a reachable host and closed ports. Read the resulting pending state several times without supplying another observation. It should remain pending no matter how many views ask for it. Then supply another closed observation with enough elapsed time, check for fault, and supply an open observation to exercise recovery. In another fixture I would leave the job explicitly disabled and make sure the dashboard preserves that decision. The same sequence on a machine whose operator expects it to be permanently available deserves a separate policy.</p>
+
+<p>A few limits remain visible in this design. The spacing check assumes time moves forward. A backward clock jump can incorrectly advance the closed streak. Requests on opposite sides of a new sample can legitimately display different results. When investigating a disagreement, I want the observation timestamp alongside the state. It lets me distinguish two views interpreting the same evidence differently from two views that simply saw the worker at different times.</p>
+
+<h2>FAQ</h2>
+<h3>What does standby mean for an unreachable worker?</h3>
+<p>The operating policy allows this worker to be offline. An unreachable sample fits that policy but does not prove the machine is powered down.</p>
+<h3>Why give a closed port a pending state?</h3>
+<p>The first closed sample on a reachable host may be transient. A second counted closed sample at least 240 seconds later changes the state to fault under normal increasing timestamps.</p>
+<h3>How did you verify recovery?</h3>
+<p>The sampler recorded the forwarded ports open again, and an HTTP request through the restored path returned 200.</p>
+
+<h2>Related notes</h2>
+<ul>
+<li><a href="./fromisoformat-fix-unmasked-a-rigged-stale-alarm.html">Fixing a Python fromisoformat Error Unmasked a Stale Alarm That Had to Fire</a></li>
+<li><a href="./monitor-green-nothing-shipped-score-the-effect.html">Green for four days while nothing shipped: a reader rebutted my monitoring post, and he was right</a></li>
+</ul>
+
+<div class="cta"><strong>Fixed your problem?</strong> Good — that's the whole point of this page. Every note on this site is free to read. I write one of these up whenever I hit a failure worth recording: agent-fleet operations, harness bugs, and the measurement that proved the fix. <strong><a href="https://hexisteme.beehiiv.com/?modal=signup&amp;utm_campaign=notes-engineering&amp;utm_content=when-a-sleeping-worker-looks-like-a-broken-tunnel">The email list for these notes</a></strong> — no issue has gone out yet, so you would be on it before the first one.</div>
+
+<div class="foot"><a href="../">← hexisteme</a> · <a href="./">notes</a> · <a href="/about/">about</a> · <a href="/editorial-policy/">editorial policy</a> · <a href="/privacy-policy/">privacy</a> · <a href="/contact/">contact</a> · CC-BY 4.0</div>
+</body>
+</html>

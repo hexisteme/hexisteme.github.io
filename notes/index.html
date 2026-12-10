@@ -163,6 +163,12 @@ a{color:#0969da}h1{font-size:26px}h2{font-size:18px;margin-top:30px;border-botto
   <p>A failed full pytest run and complete test-by-test PASS evidence can coexist. Keep process status, collected-node identity, and environment scope separate.</p>
   <span class="tag">testing</span><span class="tag">python</span><span class="tag">debugging</span>
 </div>
+
+<div class="card">
+  <h3><a href="how-a-local-dotenv-file-changed-a-later-pytest.html">How a Local .env File Changed a Later pytest Test</a></h3>
+  <p>A script import loaded an operator&#x27;s .env into pytest. Two small tests showed how to block the real file while keeping temporary configuration fixtures useful.</p>
+  <span class="tag">python</span><span class="tag">testing</span><span class="tag">pytest</span><span class="tag">debugging</span>
+</div>
 <div class="card">
   <h3><a href="when-you-delete-a-rule-hunt-the-quiet-tests.html">When You Delete a Rule, Hunt the Tests That Went Quiet</a></h3>
   <p>I deleted a validation rule that had never once been right, and twenty tests turned red — that part was bookkeeping. The four tests that stayed green were the ones that had quietly stopped testing anything at all.</p>
@@ -229,6 +235,12 @@ a{color:#0969da}h1{font-size:26px}h2{font-size:18px;margin-top:30px;border-botto
   <h3><a href="python-retry-budget-before-api-call.html">An Atomic JSON Write Did Not Protect My Python Retry Budget.</a></h3>
   <p>Each JSON file in my comment pipeline was written atomically, yet a failed save or a killed process let a queued retry call the model a second time. Reserving the attempt durably before the API call, under a shared lock, closed that path in subprocess tests, though the pipeline is still not exactly-once.</p>
   <span class="tag">python</span><span class="tag">devops</span><span class="tag">testing</span><span class="tag">ai</span>
+</div>
+
+<div class="card">
+  <h3><a href="a-retention-job-that-can-leave-every-file-in-place.html">When a File Cleanup Job Should Leave Every Candidate in Place</a></h3>
+  <p>A retention job held three locks for hours. An incremental recheck, a deadline and three morning runs showed when it was safe to move files and when to leave them alone.</p>
+  <span class="tag">python</span><span class="tag">devops</span><span class="tag">testing</span><span class="tag">performance</span>
 </div>
 <div class="card">
   <h3><a href="the-checkpoint-remembered-the-result-not-the-request.html">The Checkpoint Remembered the Result, Not the Request</a></h3>
@@ -479,6 +491,12 @@ a{color:#0969da}h1{font-size:26px}h2{font-size:18px;margin-top:30px;border-botto
 </div>
 
 <div class="card">
+  <h3><a href="when-a-sleeping-worker-looks-like-a-broken-tunnel.html">When a Sleeping Worker Looks Like a Broken Tunnel</a></h3>
+  <p>A worker allowed to be offline shared an alarm with a broken tunnel. Three timestamped observations show when to wait, when to alert and how to verify recovery.</p>
+  <span class="tag">devops</span><span class="tag">monitoring</span><span class="tag">testing</span><span class="tag">debugging</span>
+</div>
+
+<div class="card">
   <h3><a href="llm-title-promise-body-evidence.html">A Telemetry Title Promised a Share the Data Did Not Measure.</a></h3>
   <p>A draft reader-improvement plan offered my telemetry note a punchier feed title, It No Longer Saw Most of the Work. The note says its data had no column for how large the moved share was, so I rejected it and added a rule that surface quantifiers need a body sentence with the same value and denominator.</p>
   <span class="tag">writing</span><span class="tag">ai</span><span class="tag">analytics</span><span class="tag">webdev</span>
@@ -621,6 +639,12 @@ a{color:#0969da}h1{font-size:26px}h2{font-size:18px;margin-top:30px;border-botto
   <h3><a href="when-apple-vision-drops-a-minus-sign.html">When Apple Vision Drops the Minus Sign in a Document Diff</a></h3>
   <p>Apple Vision dropped the minus from a printed balance. Testing the document diff separately showed why joining a loose dash to a number can invent a change.</p>
   <span class="tag">ios</span><span class="tag">swift</span><span class="tag">testing</span><span class="tag">ocr</span>
+</div>
+
+<div class="card">
+  <h3><a href="whisperkit-words-in-a-speech-free-gap.html">WhisperKit Transcribed Background Noise in My Synthetic Korean Meeting Test</a></h3>
+  <p>With automatic language selection and a one-speaker setting, WhisperKit sometimes wrote English into a known speech-free gap. Comparing two decode windows showed where to intervene.</p>
+  <span class="tag">swift</span><span class="tag">machinelearning</span><span class="tag">testing</span><span class="tag">debugging</span>
 </div>
 
 <div class="card">
