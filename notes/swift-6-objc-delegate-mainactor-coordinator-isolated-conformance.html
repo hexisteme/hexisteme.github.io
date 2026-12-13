@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-7043920969859832">
+<title>Swift 6.4 Compiles a @MainActor Delegate Three Ways. All Three Trap Off the Main Thread. — hexisteme notes</title>
+<meta name="description" content="My @MainActor coordinator that is also an Objective-C delegate still fails to compile in Swift 6 mode. Three changes make it compile, and each one crashed when the callback came from another thread.">
+<link rel="canonical" href="https://hexisteme.github.io/notes/swift-6-objc-delegate-mainactor-coordinator-isolated-conformance.html">
+<meta name="robots" content="max-image-preview:large">
+<meta name="author" content="hexisteme">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Swift 6.4 Compiles a @MainActor Delegate Three Ways. All Three Trap Off the Main Thread.">
+<meta property="og:description" content="My @MainActor coordinator that is also an Objective-C delegate still fails to compile in Swift 6 mode. Three changes make it compile, and each one crashed when the callback came from another thread.">
+<meta property="og:url" content="https://hexisteme.github.io/notes/swift-6-objc-delegate-mainactor-coordinator-isolated-conformance.html">
+<meta property="og:site_name" content="hexisteme notes">
+<meta property="og:image" content="https://hexisteme.github.io/notes/og/swift-6-objc-delegate-mainactor-coordinator-isolated-conformance.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:published_time" content="2026-12-13">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Swift 6.4 Compiles a @MainActor Delegate Three Ways. All Three Trap Off the Main Thread.">
+<meta name="twitter:description" content="My @MainActor coordinator that is also an Objective-C delegate still fails to compile in Swift 6 mode. Three changes make it compile, and each one crashed when the callback came from another thread.">
+<meta name="twitter:image" content="https://hexisteme.github.io/notes/og/swift-6-objc-delegate-mainactor-coordinator-isolated-conformance.png">
+<style>
+body{font:16px/1.75 -apple-system,system-ui,sans-serif;max-width:780px;margin:0 auto;padding:28px 24px;color:#1a1a1a}
+a{color:#0969da}h1{font-size:26px;line-height:1.3;margin-bottom:6px}h2{font-size:19px;margin-top:36px;border-bottom:1px solid #e8e8e8;padding-bottom:5px}h3{font-size:16px;margin-top:24px}
+code{background:#f6f8fa;border-radius:4px;padding:1px 6px;font-size:13.5px;font-family:ui-monospace,monospace}
+pre{background:#f6f8fa;border-radius:8px;padding:16px;overflow-x:auto;font-size:13.5px;font-family:ui-monospace,monospace;line-height:1.5}
+table{border-collapse:collapse;width:100%;margin:14px 0}th,td{border:1px solid #e0e0e0;padding:8px 12px;text-align:left}th{background:#f6f8fa;font-weight:600}
+.note{background:#f0f7ff;border-left:3px solid #0969da;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
+.warn{background:#fff8e1;border-left:3px solid #f0a500;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
+.meta{font-size:13px;color:#666}.foot{font-size:13px;color:#666;border-top:1px solid #e8e8e8;margin-top:40px;padding-top:14px}
+.cta{font-size:14px;color:#444;border-top:1px solid #e8e8e8;margin-top:32px;padding-top:16px}
+.aside{font-size:14px;color:#444;margin-top:16px}.offer{font-size:14px;color:#444;border-top:1px solid #e8e8e8;margin-top:16px;padding-top:16px}.table-scroll{overflow-x:auto;margin:14px 0}.table-scroll>table{margin:0}.table-scroll:focus-visible{outline:2px solid #0969da;outline-offset:2px}body{overflow-wrap:break-word}</style>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Swift 6.4 Compiles a @MainActor Delegate Three Ways. All Three Trap Off the Main Thread.", "datePublished": "2026-12-13", "dateModified": "2026-12-13", "inLanguage": "en", "author": {"@type": "Person", "name": "hexisteme", "url": "https://hexisteme.github.io/"}, "about": "What Swift 6.4 isolated conformances do at runtime when an Objective-C framework calls a main-actor delegate from a background thread.", "image": "https://hexisteme.github.io/notes/og/swift-6-objc-delegate-mainactor-coordinator-isolated-conformance.png", "publisher": {"@type": "Organization", "name": "hexisteme", "url": "https://hexisteme.github.io/"}}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does Swift 6.4 still reject a @MainActor class conforming to an Objective-C delegate protocol?", "acceptedAnswer": {"@type": "Answer", "text": "My NSCacheDelegate example still failed in Swift 6 language mode with no upcoming features. The error said the conformance crosses into main actor-isolated code and can cause data races, and a note suggested @preconcurrency."}}, {"@type": "Question", "name": "What happens when an isolated conformance is called off the main thread?", "acceptedAnswer": {"@type": "Answer", "text": "In my NSCacheDelegate test the process exited with code 133 and the delegate body never ran. The crash report showed EXC_BREAKPOINT (SIGTRAP) from dispatch_assert_queue, reached through _checkExpectedExecutor in the @objc entry point."}}, {"@type": "Question", "name": "What pattern ran without crashing?", "acceptedAnswer": {"@type": "Answer", "text": "A class marked nonisolated whose delegate method hops to a @MainActor helper through Task { @MainActor in ... }. Called from a background thread, the helper ran on the main thread and the process exited 0. Without the nonisolated keyword, -default-isolation MainActor made the same class trap."}}]}
+</script>
+<script data-goatcounter="https://hexisteme.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<h1>Swift 6.4 Compiles a @MainActor Delegate Three Ways. All Three Trap Off the Main Thread.</h1>
+<p class="meta"><a href="../">← hexisteme</a> · <a href="./">notes</a> · 2026-12-13</p>
+<div class="note">In Swift 6 mode on Swift 6.4, my <code>@MainActor</code> coordinator that is also an Objective-C delegate still failed to typecheck. An explicit <code>@MainActor</code> conformance, <code>InferIsolatedConformances</code> and <code>-default-isolation MainActor</code> all made it compile, and all three trapped with SIGTRAP when the delegate was called off the main thread.</div>
+
+<p>In April I marked the <code>Coordinator</code> of an ad banner's <code>UIViewRepresentable</code> as <code>@MainActor</code>. The coordinator was also the banner SDK's Objective-C delegate. The simulator build that my editor tooling ran passed. The device build failed:</p>
+
+<pre><code>conformance of &#x27;BannerAdView.Coordinator&#x27; to protocol &#x27;GADBannerViewDelegate&#x27; crosses into main actor-isolated code and can cause data races</code></pre>
+
+<p>I fixed it by making the coordinator a plain class, leaving the delegate methods nonisolated and putting <code>@MainActor</code> only on the helpers that touch UI. I also added a device build to my checks: <code>xcodebuild -destination 'generic/platform=iOS' build</code>.</p>
+
+<p>Swift has isolated conformances (SE-0470) and compiler settings that change how isolation is inferred, so there are several ways to make that error go away. This month I went back with two questions. Does Swift 6.4 still reject the original code? And when the new options make it compile, what happens at runtime?</p>
+
+<h2 id="a-stand-in-delegate-i-can-drive-from-any-thread">A stand-in delegate I can drive from any thread</h2>
+
+<p>I didn't want to measure an ad SDK, so I used <code>NSCacheDelegate</code>. It runs from a command-line build, and I can choose which thread fires the callback. In my runs with <code>countLimit = 1</code>, inserting two objects triggered an eviction callback, and inserting from a background thread produced an off-main callback.</p>
+
+<pre><code>import Foundation
+
+@MainActor
+final class Coordinator: NSObject, NSCacheDelegate {
+    func cache(_ cache: NSCache&lt;AnyObject, AnyObject&gt;, willEvictObject obj: Any) {
+        print(&quot;delegate ran, main thread = \(Thread.isMainThread)&quot;)
+    }
+}</code></pre>
+
+<p>With Apple Swift 6.4, Swift 6 language mode and no upcoming features (<code>swiftc -typecheck -swift-version 6</code>), this is still an error:</p>
+
+<pre><code>error: conformance of &#x27;Coordinator&#x27; to protocol &#x27;NSCacheDelegate&#x27; crosses into main actor-isolated code and can cause data races [#ConformanceIsolation]</code></pre>
+
+<p>The compiler adds a note suggesting <code>@preconcurrency</code>.</p>
+
+<h2 id="three-ways-to-make-it-compile">Three ways to make it compile</h2>
+
+<p>Each of these typechecks cleanly on the same compiler:</p>
+
+<div class="table-scroll" role="region" aria-label="Table 1: Three ways to make it compile" tabindex="0">
+<table>
+<thead><tr><th>Change</th><th>Typecheck</th></tr></thead>
+<tbody>
+<tr><td><code>extension Coordinator: @MainActor NSCacheDelegate</code></td><td>passes</td></tr>
+<tr><td><code>-enable-upcoming-feature InferIsolatedConformances</code> on the original code</td><td>passes</td></tr>
+<tr><td><code>-default-isolation MainActor</code>, with the explicit <code>@MainActor</code> removed</td><td>passes</td></tr>
+<tr><td>Plain class, <code>@MainActor</code> only on a helper</td><td>passes</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>The first three produce the same thing: a conformance that only holds on the main actor. The compiler accepts that promise. The caller is Objective-C, so it has no way to check that the framework keeps it.</p>
+
+<h2 id="what-the-runtime-does-with-that-promise">What the runtime does with that promise</h2>
+
+<p>I built each of the three versions and made the eviction happen on a background thread:</p>
+
+<pre><code>let coordinator = Coordinator()
+let cache = NSCache&lt;AnyObject, AnyObject&gt;()
+cache.countLimit = 1
+cache.delegate = coordinator
+let done = DispatchSemaphore(value: 0)
+Thread.detachNewThread {
+    cache.setObject(&quot;a&quot; as NSString, forKey: &quot;1&quot; as NSString)
+    cache.setObject(&quot;b&quot; as NSString, forKey: &quot;2&quot; as NSString)   // evicts on this thread
+    done.signal()
+}
+done.wait()</code></pre>
+
+<p>All three exited with code 133 and printed nothing. Each crash report said <code>EXC_BREAKPOINT (SIGTRAP)</code>, and the triggering thread had the same frames:</p>
+
+<pre><code>_dispatch_assert_queue_fail
+dispatch_assert_queue
+_swift_task_checkIsolatedSwift
+swift_task_isCurrentExecutorWithFlagsImpl
+_checkExpectedExecutor
+@objc Coordinator.cache(_:willEvictObject:)
+__NSCacheCallDelegateWillEvictObjectCallbackWithValue</code></pre>
+
+<p>Read from the bottom up: <code>NSCache</code> calls the <code>@objc</code> entry point, that entry point checks whether it is on the main actor's executor, and the check traps because it is not. The trap fires in the entry point, before the delegate body. The runtime caught the isolation violation at the Objective-C entry point and stopped the process there.</p>
+
+<p>Two controls bracket the result. The explicit version with the eviction on the main thread printed <code>delegate ran, main thread = true</code> and exited 0. The plain-class version with the eviction on a background thread printed <code>delegate ran, main thread = false</code> and exited 0.</p>
+
+<p>A caveat about my test harness: every version that inserts from a background thread gets two warnings that the top-level <code>cache</code> is touched from a nonisolated closure. That warning is about my test reaching across threads. The delegate conformances themselves got no warning.</p>
+
+<h2 id="what-i-kept">What I kept</h2>
+
+<p>A crash with a stack is easier to deal with than a silent race. But the isolated conformance is only correct if the framework always calls the delegate on the main thread, and I never measured which thread the ad SDK uses. Unless its documentation promises the main thread, I'd treat the callback thread as unknown.</p>
+
+<p>So the rule I wrote after the April incident stands, with one amendment. Keep the coordinator nonisolated, let the delegate methods run wherever they are called, and hop to the main actor for UI work:</p>
+
+<pre><code>nonisolated final class Coordinator: NSObject, NSCacheDelegate {
+    func cache(_ cache: NSCache&lt;AnyObject, AnyObject&gt;, willEvictObject obj: Any) {
+        let onMain = Thread.isMainThread
+        Task { @MainActor in
+            Coordinator.showEviction(calledOnMain: onMain)
+        }
+    }
+
+    @MainActor static func showEviction(calledOnMain: Bool) {
+        print(&quot;delegate called on main = \(calledOnMain), UI work on main = \(Thread.isMainThread)&quot;)
+    }
+}</code></pre>
+
+<p>The test keeps the main run loop going for one second so the <code>Task</code> can run, and the helper only prints where it ran. Driven from the background thread, it printed <code>delegate called on main = false, UI work on main = true</code> and exited 0, with or without <code>-default-isolation MainActor</code>. It produced no diagnostics in the delegate or the <code>Task</code>.</p>
+
+<p>The amendment is the word <code>nonisolated</code>. I built the same code without it, as a plain unannotated class, under <code>-default-isolation MainActor</code>. Default isolation inferred the class as main-actor isolated, and the background eviction exited 133 like the other three. In April, "plain class" and "nonisolated" meant the same thing. Under default main-actor isolation they don't.</p>
+
+<p>When I last checked, my iOS projects were in Swift 6.0 language mode with no upcoming features enabled. I haven't tested this callback path in those apps. The change I'd watch for is a move to <code>-default-isolation MainActor</code>, because in my test it turned an unannotated coordinator into one that trapped, and the compiler said nothing about the conformance.</p>
+
+<h2>FAQ</h2>
+<h3>Does Swift 6.4 still reject a @MainActor class conforming to an Objective-C delegate protocol?</h3>
+<p>My NSCacheDelegate example still failed in Swift 6 language mode with no upcoming features. The error said the conformance crosses into main actor-isolated code and can cause data races, and a note suggested @preconcurrency.</p>
+<h3>What happens when an isolated conformance is called off the main thread?</h3>
+<p>In my NSCacheDelegate test the process exited with code 133 and the delegate body never ran. The crash report showed EXC_BREAKPOINT (SIGTRAP) from dispatch_assert_queue, reached through _checkExpectedExecutor in the @objc entry point.</p>
+<h3>What pattern ran without crashing?</h3>
+<p>A class marked nonisolated whose delegate method hops to a @MainActor helper through Task { @MainActor in ... }. Called from a background thread, the helper ran on the main thread and the process exited 0. Without the nonisolated keyword, -default-isolation MainActor made the same class trap.</p>
+
+<h2>Related notes</h2>
+<ul>
+<li><a href="./ai-cant-see-what-it-drew.html">The AI Can&#x27;t See What It Drew</a></li>
+<li><a href="./app-store-connect-api-hard-limits.html">Three App Store Connect API Hard Limits That Only Bite at a Fast Release Cadence</a></li>
+</ul>
+
+<div class="cta"><strong>Fixed your problem?</strong> Good — that's the whole point of this page. Every note on this site is free to read. I write one of these up whenever I hit a failure worth recording: agent-fleet operations, harness bugs, and the measurement that proved the fix. <strong><a href="https://hexisteme.beehiiv.com/?modal=signup&amp;utm_campaign=notes-engineering&amp;utm_content=swift-6-objc-delegate-mainactor-coordinator-isolated-conformance">The email list for these notes</a></strong> — no issue has gone out yet, so you would be on it before the first one.</div>
+
+<div class="foot"><a href="../">← hexisteme</a> · <a href="./">notes</a> · <a href="/about/">about</a> · <a href="/editorial-policy/">editorial policy</a> · <a href="/privacy-policy/">privacy</a> · <a href="/contact/">contact</a> · CC-BY 4.0</div>
+</body>
+</html>
