@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-7043920969859832">
+<title>pytest monkeypatch.delenv Restored the Variable I Was Cleaning Up — hexisteme notes</title>
+<meta name="description" content="A one-off os.environ check across 3,469 pytest tests found two leaks, both from monkeypatch.delenv. One cleanup call restored the value it was meant to remove, and one on a missing name recorded nothing to undo.">
+<link rel="canonical" href="https://hexisteme.github.io/notes/pytest-monkeypatch-delenv-restored-the-value.html">
+<meta name="robots" content="max-image-preview:large">
+<meta name="author" content="hexisteme">
+<meta property="og:type" content="article">
+<meta property="og:title" content="pytest monkeypatch.delenv Restored the Variable I Was Cleaning Up">
+<meta property="og:description" content="A one-off os.environ check across 3,469 pytest tests found two leaks, both from monkeypatch.delenv. One cleanup call restored the value it was meant to remove, and one on a missing name recorded nothing to undo.">
+<meta property="og:url" content="https://hexisteme.github.io/notes/pytest-monkeypatch-delenv-restored-the-value.html">
+<meta property="og:site_name" content="hexisteme notes">
+<meta property="og:image" content="https://hexisteme.github.io/notes/og/pytest-monkeypatch-delenv-restored-the-value.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:published_time" content="2026-12-13">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="pytest monkeypatch.delenv Restored the Variable I Was Cleaning Up">
+<meta name="twitter:description" content="A one-off os.environ check across 3,469 pytest tests found two leaks, both from monkeypatch.delenv. One cleanup call restored the value it was meant to remove, and one on a missing name recorded nothing to undo.">
+<meta name="twitter:image" content="https://hexisteme.github.io/notes/og/pytest-monkeypatch-delenv-restored-the-value.png">
+<style>
+body{font:16px/1.75 -apple-system,system-ui,sans-serif;max-width:780px;margin:0 auto;padding:28px 24px;color:#1a1a1a}
+a{color:#0969da}h1{font-size:26px;line-height:1.3;margin-bottom:6px}h2{font-size:19px;margin-top:36px;border-bottom:1px solid #e8e8e8;padding-bottom:5px}h3{font-size:16px;margin-top:24px}
+code{background:#f6f8fa;border-radius:4px;padding:1px 6px;font-size:13.5px;font-family:ui-monospace,monospace}
+pre{background:#f6f8fa;border-radius:8px;padding:16px;overflow-x:auto;font-size:13.5px;font-family:ui-monospace,monospace;line-height:1.5}
+table{border-collapse:collapse;width:100%;margin:14px 0}th,td{border:1px solid #e0e0e0;padding:8px 12px;text-align:left}th{background:#f6f8fa;font-weight:600}
+.note{background:#f0f7ff;border-left:3px solid #0969da;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
+.warn{background:#fff8e1;border-left:3px solid #f0a500;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
+.meta{font-size:13px;color:#666}.foot{font-size:13px;color:#666;border-top:1px solid #e8e8e8;margin-top:40px;padding-top:14px}
+.cta{font-size:14px;color:#444;border-top:1px solid #e8e8e8;margin-top:32px;padding-top:16px}
+.aside{font-size:14px;color:#444;margin-top:16px}.offer{font-size:14px;color:#444;border-top:1px solid #e8e8e8;margin-top:16px;padding-top:16px}.table-scroll{overflow-x:auto;margin:14px 0}.table-scroll>table{margin:0}.table-scroll:focus-visible{outline:2px solid #0969da;outline-offset:2px}body{overflow-wrap:break-word}</style>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "pytest monkeypatch.delenv Restored the Variable I Was Cleaning Up", "datePublished": "2026-12-13", "dateModified": "2026-12-13", "inLanguage": "en", "author": {"@type": "Person", "name": "hexisteme", "url": "https://hexisteme.github.io/"}, "about": "How monkeypatch.delenv records and restores environment variables, two sequences that leaked values into later pytest tests (a cleanup delenv at the end of a test, and delenv with raising=False on a missing name before the code set it), and a per-test os.environ guard that names the leaking test.", "image": "https://hexisteme.github.io/notes/og/pytest-monkeypatch-delenv-restored-the-value.png", "publisher": {"@type": "Organization", "name": "hexisteme", "url": "https://hexisteme.github.io/"}}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why did monkeypatch.delenv put back the environment variable it deleted?", "acceptedAnswer": {"@type": "Answer", "text": "delenv records the variable's current value so it can restore it at teardown. Called at the end of a test, with no earlier monkeypatch record for that name, it recorded the value the test had produced and restored it after the test finished."}}, {"@type": "Question", "name": "Why didn't monkeypatch undo a variable set by the code under test?", "acceptedAnswer": {"@type": "Answer", "text": "The test called monkeypatch.delenv with raising=False on a name that did not exist. There was nothing to delete, so monkeypatch recorded nothing, and the value the code set later stayed in os.environ."}}, {"@type": "Question", "name": "How do I make monkeypatch remove a variable at teardown when it was absent at the start?", "acceptedAnswer": {"@type": "Answer", "text": "Call monkeypatch.setenv(name, \"\") and then monkeypatch.delenv(name) at the start of the test. The setenv records that the name was absent, so teardown deletes it even if the code under test set it in between. In a pytest 9.0.3 reproduction, the next test saw None."}}, {"@type": "Question", "name": "What can't a per-test os.environ snapshot catch?", "acceptedAnswer": {"@type": "Answer", "text": "Values the shell exported before pytest started, because they are part of the baseline. Calls to os.putenv, which do not show in os.environ. And a change to a name that a class, module, package or session fixture had already changed."}}]}
+</script>
+<script data-goatcounter="https://hexisteme.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<h1>pytest monkeypatch.delenv Restored the Variable I Was Cleaning Up</h1>
+<p class="meta"><a href="../">← hexisteme</a> · <a href="./">notes</a> · 2026-12-13</p>
+<div class="note">A one-off os.environ check across 3,469 pytest tests found two leaks, both from monkeypatch.delenv. One cleanup call restored the value it was meant to remove, and one call with raising=False on a missing name recorded nothing to undo.</div>
+
+<p>After I wrote about a local <code>.env</code> file changing a later pytest test, a reader suggested a direct check: snapshot <code>os.environ</code> around every test and name the test that leaks. I built it. A first run over 3,469 tests, with a one-off plugin that only recorded names, found two leaks. Both came from <code>monkeypatch.delenv</code>, in lines that were there to clean up.</p>
+
+<h2 id="the-guard">The guard</h2>
+
+<p>A hook copies <code>os.environ</code> before setup and compares it after teardown has finished, which includes fixture finalizers and monkeypatch's own undo. It reports names that were added, removed or changed. It prints names only, never values, because the environment holds secrets.</p>
+
+<p>If anything differs, the guard first restores the starting state, then reports a teardown error, so the differences it detects don't reach the next test. If teardown had already failed, the names are added to that failure.</p>
+
+<p>Fixtures with a scope wider than a function (class, module, package, session) can change the environment in setup and undo it later. Names they changed are left out of the comparison until those fixtures are finalized. <code>PYTEST_CURRENT_TEST</code> is always left out.</p>
+
+<p>There are limits. A value the shell exported before pytest started is already part of the baseline, so the guard can't see it. <code>os.putenv</code> writes past <code>os.environ</code>, so the guard can't see that either. And if a test changes a name that a wider fixture already changed, the guard misses it.</p>
+
+<p>The first run, before the guard enforced anything, found no changes during collection and two leaks during tests.</p>
+
+<h2 id="leak-one-the-cleanup-line-put-the-value-back">Leak one: the cleanup line put the value back</h2>
+
+<p>The first test ended like this:</p>
+
+<pre><code>def test_b(monkeypatch):
+    os.environ[&quot;PROBE_B&quot;] = &quot;quoted&quot;
+    monkeypatch.delenv(&quot;PROBE_B&quot;)</code></pre>
+
+<p>In my reproduction the test sets the variable directly. In the real test it was set while the test ran, and the last line was meant to remove it. <code>delenv</code> doesn't just delete. It records the current value first, so it can put it back at teardown. Nothing earlier in the test had recorded that name, so the value it recorded was the one the test produced. Teardown restored it, and it stayed available to later tests until something changed or removed it. In the reproduction, a later test printed it.</p>
+
+<h2 id="leak-two-deleting-a-missing-name-recorded-nothing">Leak two: deleting a missing name recorded nothing</h2>
+
+<p>The second test started like this:</p>
+
+<pre><code>def test_a(monkeypatch):
+    monkeypatch.delenv(&quot;PROBE_A&quot;, raising=False)
+    os.environ[&quot;PROBE_A&quot;] = &quot;from-code&quot;</code></pre>
+
+<p>In the real test, the code under test set the variable. Without <code>raising=False</code>, <code>delenv</code> raises an error for a missing name. With it, the call does nothing: the name didn't exist, so there was nothing to delete and nothing to record. When the code set it later, monkeypatch had no entry to undo, and the value stayed in <code>os.environ</code>.</p>
+
+<p>With pytest 9.0.3, a third test that printed both names showed <code>PROBE_A = from-code | PROBE_B = quoted</code>. All 3 passed.</p>
+
+<h2 id="make-monkeypatch-remember-that-the-name-was-absent">Make monkeypatch remember that the name was absent</h2>
+
+<pre><code>def test_a_fixed(monkeypatch):
+    monkeypatch.setenv(&quot;PROBE_C&quot;, &quot;&quot;)
+    monkeypatch.delenv(&quot;PROBE_C&quot;)
+    os.environ[&quot;PROBE_C&quot;] = &quot;from-code&quot;</code></pre>
+
+<p><code>setenv</code> records that the name wasn't set before. <code>delenv</code> then removes the empty value and records it. Teardown undoes the records in reverse order, so the last step deletes the name, even though the code set it in between. The next test printed <code>PROBE_C = None</code>. Both passed.</p>
+
+<p>The pair restores whatever state the name had when the test started. If it was absent, the code under test starts without it and it is absent again after teardown. If it was set, teardown brings that value back.</p>
+
+<p>In the real tests I put this pair at the start and removed the <code>delenv</code> cleanup at the end. With the guard installed, the suite ran 3466 passed and 7 skipped.</p>
+
+<h2 id="what-i-take-from-it">What I take from it</h2>
+
+<p>monkeypatch undoes its own records. It has no idea what the test meant to leave behind. <code>delenv</code> means "remove this now, and at teardown put back whatever was here at this moment." Called at the end of a test, with no earlier record for that name, it brings back the test's own value. Called with <code>raising=False</code> on a missing name, it records nothing. If a variable is absent at the start and must be absent again after the test, record the absence first with <code>setenv(name, "")</code>, then call <code>delenv(name)</code>.</p>
+
+<h2>FAQ</h2>
+<h3>Why did monkeypatch.delenv put back the environment variable it deleted?</h3>
+<p>delenv records the variable's current value so it can restore it at teardown. Called at the end of a test, with no earlier monkeypatch record for that name, it recorded the value the test had produced and restored it after the test finished.</p>
+<h3>Why didn&#x27;t monkeypatch undo a variable set by the code under test?</h3>
+<p>The test called monkeypatch.delenv with raising=False on a name that did not exist. There was nothing to delete, so monkeypatch recorded nothing, and the value the code set later stayed in os.environ.</p>
+<h3>How do I make monkeypatch remove a variable at teardown when it was absent at the start?</h3>
+<p>Call monkeypatch.setenv(name, "") and then monkeypatch.delenv(name) at the start of the test. The setenv records that the name was absent, so teardown deletes it even if the code under test set it in between. In a pytest 9.0.3 reproduction, the next test saw None.</p>
+<h3>What can&#x27;t a per-test os.environ snapshot catch?</h3>
+<p>Values the shell exported before pytest started, because they are part of the baseline. Calls to os.putenv, which do not show in os.environ. And a change to a name that a class, module, package or session fixture had already changed.</p>
+
+<h2>Related notes</h2>
+<ul>
+<li><a href="./how-a-local-dotenv-file-changed-a-later-pytest.html">How a Local .env File Changed a Later pytest Test</a></li>
+<li><a href="./passing-python-tests-wrote-production-observations.html">My Python Tests Passed While Writing Synthetic Rows to the Production Log.</a></li>
+<li><a href="./why-my-correct-config-value-was-being-ignored.html">Why My Correct Config Value Was Being Ignored</a></li>
+</ul>
+
+<div class="cta"><strong>Fixed your problem?</strong> Good — that's the whole point of this page. Every note on this site is free to read. I write one of these up whenever I hit a failure worth recording: agent-fleet operations, harness bugs, and the measurement that proved the fix. <strong><a href="https://hexisteme.beehiiv.com/?modal=signup&amp;utm_campaign=notes-engineering&amp;utm_content=pytest-monkeypatch-delenv-restored-the-value">The email list for these notes</a></strong> — no issue has gone out yet, so you would be on it before the first one.</div>
+
+<div class="foot"><a href="../">← hexisteme</a> · <a href="./">notes</a> · <a href="/about/">about</a> · <a href="/editorial-policy/">editorial policy</a> · <a href="/privacy-policy/">privacy</a> · <a href="/contact/">contact</a> · CC-BY 4.0</div>
+</body>
+</html>
