@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-7043920969859832">
+<title>A Backward Clock Jump Counted as Time Passing — hexisteme notes</title>
+<meta name="description" content="My monitor needed two closed-port samples at least 240 seconds apart before it reported a fault. A sample taken after the wall clock moved back 600 seconds counted as the second one.">
+<link rel="canonical" href="https://hexisteme.github.io/notes/a-backward-clock-jump-counted-as-time-passing.html">
+<meta name="robots" content="max-image-preview:large">
+<meta name="author" content="hexisteme">
+<meta property="og:type" content="article">
+<meta property="og:title" content="A Backward Clock Jump Counted as Time Passing">
+<meta property="og:description" content="My monitor needed two closed-port samples at least 240 seconds apart before it reported a fault. A sample taken after the wall clock moved back 600 seconds counted as the second one.">
+<meta property="og:url" content="https://hexisteme.github.io/notes/a-backward-clock-jump-counted-as-time-passing.html">
+<meta property="og:site_name" content="hexisteme notes">
+<meta property="og:image" content="https://hexisteme.github.io/notes/og/a-backward-clock-jump-counted-as-time-passing.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:published_time" content="2026-12-13">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="A Backward Clock Jump Counted as Time Passing">
+<meta name="twitter:description" content="My monitor needed two closed-port samples at least 240 seconds apart before it reported a fault. A sample taken after the wall clock moved back 600 seconds counted as the second one.">
+<meta name="twitter:image" content="https://hexisteme.github.io/notes/og/a-backward-clock-jump-counted-as-time-passing.png">
+<style>
+body{font:16px/1.75 -apple-system,system-ui,sans-serif;max-width:780px;margin:0 auto;padding:28px 24px;color:#1a1a1a}
+a{color:#0969da}h1{font-size:26px;line-height:1.3;margin-bottom:6px}h2{font-size:19px;margin-top:36px;border-bottom:1px solid #e8e8e8;padding-bottom:5px}h3{font-size:16px;margin-top:24px}
+code{background:#f6f8fa;border-radius:4px;padding:1px 6px;font-size:13.5px;font-family:ui-monospace,monospace}
+pre{background:#f6f8fa;border-radius:8px;padding:16px;overflow-x:auto;font-size:13.5px;font-family:ui-monospace,monospace;line-height:1.5}
+table{border-collapse:collapse;width:100%;margin:14px 0}th,td{border:1px solid #e0e0e0;padding:8px 12px;text-align:left}th{background:#f6f8fa;font-weight:600}
+.note{background:#f0f7ff;border-left:3px solid #0969da;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
+.warn{background:#fff8e1;border-left:3px solid #f0a500;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
+.meta{font-size:13px;color:#666}.foot{font-size:13px;color:#666;border-top:1px solid #e8e8e8;margin-top:40px;padding-top:14px}
+.cta{font-size:14px;color:#444;border-top:1px solid #e8e8e8;margin-top:32px;padding-top:16px}
+.aside{font-size:14px;color:#444;margin-top:16px}.offer{font-size:14px;color:#444;border-top:1px solid #e8e8e8;margin-top:16px;padding-top:16px}.table-scroll{overflow-x:auto;margin:14px 0}.table-scroll>table{margin:0}.table-scroll:focus-visible{outline:2px solid #0969da;outline-offset:2px}body{overflow-wrap:break-word}</style>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "A Backward Clock Jump Counted as Time Passing", "datePublished": "2026-12-13", "dateModified": "2026-12-13", "inLanguage": "en", "author": {"@type": "Person", "name": "hexisteme", "url": "https://hexisteme.github.io/"}, "about": "How a minimum-gap check written as 0 <= gap < MIN counts a backward wall-clock jump as elapsed time, and how to ignore such a sample without freezing the streak.", "image": "https://hexisteme.github.io/notes/og/a-backward-clock-jump-counted-as-time-passing.png", "publisher": {"@type": "Organization", "name": "hexisteme", "url": "https://hexisteme.github.io/"}}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why did a backward clock jump count as a second sample?", "acceptedAnswer": {"@type": "Answer", "text": "The hold condition was 0 <= now - counted < 240. A negative gap made the first comparison false, so the code skipped the hold and counted the sample. With the old code, a sample taken after a 600-second backward jump raised the streak from 1 to 2 and reported a fault."}}, {"@type": "Question", "name": "Why not just ignore samples with a negative time gap?", "acceptedAnswer": {"@type": "Answer", "text": "If the reference time stays at the old reading, every later sample looks like it is in the past until the clock catches up, and the 240-second gap from the old reading still applies after that. The streak freezes, which would hide a real fault. The fix ignores the sample and moves the reference to it."}}, {"@type": "Question", "name": "What clock problems does the fix still miss?", "acceptedAnswer": {"@type": "Answer", "text": "A clock that moves back for one sampled reading and recovers before the next can still produce a fault: readings of 0, -600 and 2, taken over 2 seconds, end in a fault. A clock that moves back on every sample keeps the monitor pending. Both cases are pinned by tests that assert the current behavior."}}]}
+</script>
+<script data-goatcounter="https://hexisteme.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<h1>A Backward Clock Jump Counted as Time Passing</h1>
+<p class="meta"><a href="../">← hexisteme</a> · <a href="./">notes</a> · 2026-12-13</p>
+<div class="note">A monitor needed two closed-port samples at least 240 seconds apart to report a fault. The hold condition was 0 &lt;= now - counted &lt; 240, so a sample taken after the clock moved back 600 seconds skipped the hold and counted as the second one.</div>
+
+<p>I monitor a remote work PC that is sometimes asleep and sometimes behind a broken tunnel. In an earlier note I described the rule that separates the two. When the host answers but the port is closed, the monitor counts a closed sample. Two counted samples mean a fault, and one means pending. A sample doesn't count if it comes within 240 seconds of the last counted one, so that two looks taken moments apart can't pass as two independent observations. The sampler runs about every 5 minutes.</p>
+
+<p>That note listed a known limitation: "A backward clock jump can incorrectly advance the closed streak." A reader asked what the monitor should do when the clock goes backward. Should it distrust that one sample, or fall back to an unknown state? Before answering, I checked what it actually did.</p>
+
+<h2 id="the-minimum-gap-had-a-sign-hole">The minimum gap had a sign hole</h2>
+
+<p>The hold condition looked like this:</p>
+
+<pre><code>if streak and isinstance(counted, (int, float)) and not isinstance(counted, bool) \
+        and 0 &lt;= now - counted &lt; ON_DEMAND_MIN_SAMPLE_GAP:
+    # too soon: hold the streak where it is
+    ...
+else:
+    # count it: streak + 1, closed_ts = now
+    ...</code></pre>
+
+<p><code>counted</code> is the time of the last sample that was counted. When the clock moves back far enough that the new reading falls below <code>counted</code>, <code>now - counted</code> is negative. <code>0 &lt;=</code> is false, the hold branch is skipped, and the sample counts.</p>
+
+<p>I ran the old code to confirm it. The first closed sample gave a streak of 1, pending. The next sample came less than a second later in real time, after the clock had moved back 600 seconds. It gave a streak of 2, fault.</p>
+
+<p>The lower bound looked like a sanity check. A negative gap is the case where I can be least sure that any time has passed, and that was the one case that always counted.</p>
+
+<h2 id="don-t-count-it-but-move-the-reference">Don't count it, but move the reference</h2>
+
+<pre><code>if now - counted &lt; 0:
+    # don&#x27;t count; keep the streak and re-anchor on this reading
+    return {&quot;closed_streak&quot;: streak, &quot;closed_ts&quot;: now}  # plus the unchanged fields
+if now - counted &lt; ON_DEMAND_MIN_SAMPLE_GAP:
+    # too soon: hold
+    ...</code></pre>
+
+<p>Not counting the sample isn't enough on its own. If <code>closed_ts</code> stayed at the old reading, every later sample would look like it was in the past until the wall clock caught up, and the 240-second gap from the old reading would still apply after that. The streak would freeze for at least as long as the jump, and a real fault would stay hidden. So the sample doesn't count, but its time becomes the new reference.</p>
+
+<p>The regression test walks through it. Readings of 0 and then -600 leave the streak at 1, move <code>closed_ts</code> to the -600 reading, and stay pending. A sample 590 seconds before the original reading is still inside the 240-second gap from the new reference, so the streak stays at 1. A sample 300 seconds before the original reading is 300 seconds after the new reference, so the streak becomes 2 and the monitor reports a fault. With samples about 5 minutes apart, a single backward jump followed by a normal clock delays the fault by at most one sample. If samples came closer together than 240 seconds, the delay could be longer, because the next counted sample has to be 240 seconds past the new reference.</p>
+
+<p>So my answer to the reader, for this monitor: distrust the sample, keep the state the monitor already had, and re-anchor on the new clock.</p>
+
+<h2 id="two-holes-i-left-open-pinned-by-tests">Two holes I left open, pinned by tests</h2>
+
+<p>The clock can move back for one sampled reading and recover before the next. With readings of 0, -600 and 2, taken over 2 seconds of real time, the second sample re-anchors and the third is 602 seconds after it on the wall clock. The streak goes 1, 1, 2, and the monitor reports a fault. With samples about 5 minutes apart this shouldn't happen, but nothing in the code prevents it.</p>
+
+<p>The clock can also move back on every sample. Readings of 0, -600, -601 and -602 give a streak of 1, 1, 1, 1, and the monitor stays pending.</p>
+
+<p>Both cases are tests that assert the current behavior, so a change in either direction shows up as a failure instead of slipping through. The real fix is a monotonic clock. A monotonic reading only compares within one boot, so it also needs a rule for restarts. I haven't started that.</p>
+
+<h2 id="what-i-take-from-it">What I take from it</h2>
+
+<p>A minimum-gap check written as <code>0 &lt;= gap &lt; MIN</code> lets a negative gap through as if it met the minimum. Decide separately what a negative gap means, and remember the reference point when you do. Ignoring the sample but keeping the old reference can hide faults for as long as the jump.</p>
+
+<h2>FAQ</h2>
+<h3>Why did a backward clock jump count as a second sample?</h3>
+<p>The hold condition was 0 &lt;= now - counted &lt; 240. A negative gap made the first comparison false, so the code skipped the hold and counted the sample. With the old code, a sample taken after a 600-second backward jump raised the streak from 1 to 2 and reported a fault.</p>
+<h3>Why not just ignore samples with a negative time gap?</h3>
+<p>If the reference time stays at the old reading, every later sample looks like it is in the past until the clock catches up, and the 240-second gap from the old reading still applies after that. The streak freezes, which would hide a real fault. The fix ignores the sample and moves the reference to it.</p>
+<h3>What clock problems does the fix still miss?</h3>
+<p>A clock that moves back for one sampled reading and recovers before the next can still produce a fault: readings of 0, -600 and 2, taken over 2 seconds, end in a fault. A clock that moves back on every sample keeps the monitor pending. Both cases are pinned by tests that assert the current behavior.</p>
+
+<h2>Related notes</h2>
+<ul>
+<li><a href="./when-a-sleeping-worker-looks-like-a-broken-tunnel.html">When a Sleeping Worker Looks Like a Broken Tunnel</a></li>
+<li><a href="./a-check-that-never-ran-is-not-passing.html">A Check That Has Never Run Is Not Passing</a></li>
+<li><a href="./scheduled-step-failed-heartbeat-stayed-green.html">The Scheduled Step Failed on Night One. The Heartbeat Stayed Green.</a></li>
+</ul>
+
+<div class="cta"><strong>Fixed your problem?</strong> Good — that's the whole point of this page. Every note on this site is free to read. I write one of these up whenever I hit a failure worth recording: agent-fleet operations, harness bugs, and the measurement that proved the fix. <strong><a href="https://hexisteme.beehiiv.com/?modal=signup&amp;utm_campaign=notes-engineering&amp;utm_content=a-backward-clock-jump-counted-as-time-passing">The email list for these notes</a></strong> — no issue has gone out yet, so you would be on it before the first one.</div>
+
+<div class="foot"><a href="../">← hexisteme</a> · <a href="./">notes</a> · <a href="/about/">about</a> · <a href="/editorial-policy/">editorial policy</a> · <a href="/privacy-policy/">privacy</a> · <a href="/contact/">contact</a> · CC-BY 4.0</div>
+</body>
+</html>
