@@ -254,6 +254,12 @@ a{color:#0969da}h1{font-size:26px}h2{font-size:18px;margin-top:30px;border-botto
   <p>My @MainActor coordinator that is also an Objective-C delegate still fails to compile in Swift 6 mode. Three changes make it compile, and each one crashed when the callback came from another thread.</p>
   <span class="tag">swift</span><span class="tag">ios</span><span class="tag">concurrency</span><span class="tag">debugging</span>
 </div>
+
+<div class="card">
+  <h3><a href="bash-or-die-turned-off-set-e-inside-the-function.html">Calling a Bash Function With || die Made It Ignore set -e</a></h3>
+  <p>My root-run script called a copy-then-rename function as publish_file ... || die. On bash 3.2.57 that made the whole function ignore set -e, so a failed copy could still reach the rename.</p>
+  <span class="tag">bash</span><span class="tag">shell</span><span class="tag">devops</span><span class="tag">debugging</span>
+</div>
 <div class="card">
   <h3><a href="the-checkpoint-remembered-the-result-not-the-request.html">The Checkpoint Remembered the Result, Not the Request</a></h3>
   <p>A checkpoint-before-verify fix correctly recorded a video ID the moment it came back, but the resume path re-derived what counted as correct from today's CLI flags and config instead of the request the checkpoint had actually recorded — and a clean resume set off a false "downgrade detected" alarm.</p>
