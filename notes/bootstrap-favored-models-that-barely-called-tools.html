@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-7043920969859832">
+<title>A Bootstrap Interval Favored Models That Barely Called Tools — hexisteme notes</title>
+<meta name="description" content="My weekly model comparison gave three models a median tool error rate of 0. The rate formula scores a row with no tool results as 0, and most rows in the two Haiku cells recorded zero or one tool call.">
+<link rel="canonical" href="https://hexisteme.github.io/notes/bootstrap-favored-models-that-barely-called-tools.html">
+<meta name="robots" content="max-image-preview:large">
+<meta name="author" content="hexisteme">
+<meta property="og:type" content="article">
+<meta property="og:title" content="A Bootstrap Interval Favored Models That Barely Called Tools">
+<meta property="og:description" content="My weekly model comparison gave three models a median tool error rate of 0. The rate formula scores a row with no tool results as 0, and most rows in the two Haiku cells recorded zero or one tool call.">
+<meta property="og:url" content="https://hexisteme.github.io/notes/bootstrap-favored-models-that-barely-called-tools.html">
+<meta property="og:site_name" content="hexisteme notes">
+<meta property="og:image" content="https://hexisteme.github.io/notes/og/bootstrap-favored-models-that-barely-called-tools.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:published_time" content="2026-12-13">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="A Bootstrap Interval Favored Models That Barely Called Tools">
+<meta name="twitter:description" content="My weekly model comparison gave three models a median tool error rate of 0. The rate formula scores a row with no tool results as 0, and most rows in the two Haiku cells recorded zero or one tool call.">
+<meta name="twitter:image" content="https://hexisteme.github.io/notes/og/bootstrap-favored-models-that-barely-called-tools.png">
+<style>
+body{font:16px/1.75 -apple-system,system-ui,sans-serif;max-width:780px;margin:0 auto;padding:28px 24px;color:#1a1a1a}
+a{color:#0969da}h1{font-size:26px;line-height:1.3;margin-bottom:6px}h2{font-size:19px;margin-top:36px;border-bottom:1px solid #e8e8e8;padding-bottom:5px}h3{font-size:16px;margin-top:24px}
+code{background:#f6f8fa;border-radius:4px;padding:1px 6px;font-size:13.5px;font-family:ui-monospace,monospace}
+pre{background:#f6f8fa;border-radius:8px;padding:16px;overflow-x:auto;font-size:13.5px;font-family:ui-monospace,monospace;line-height:1.5}
+table{border-collapse:collapse;width:100%;margin:14px 0}th,td{border:1px solid #e0e0e0;padding:8px 12px;text-align:left}th{background:#f6f8fa;font-weight:600}
+.note{background:#f0f7ff;border-left:3px solid #0969da;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
+.warn{background:#fff8e1;border-left:3px solid #f0a500;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
+.meta{font-size:13px;color:#666}.foot{font-size:13px;color:#666;border-top:1px solid #e8e8e8;margin-top:40px;padding-top:14px}
+.cta{font-size:14px;color:#444;border-top:1px solid #e8e8e8;margin-top:32px;padding-top:16px}
+.aside{font-size:14px;color:#444;margin-top:16px}.offer{font-size:14px;color:#444;border-top:1px solid #e8e8e8;margin-top:16px;padding-top:16px}.table-scroll{overflow-x:auto;margin:14px 0}.table-scroll>table{margin:0}.table-scroll:focus-visible{outline:2px solid #0969da;outline-offset:2px}body{overflow-wrap:break-word}</style>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "A Bootstrap Interval Favored Models That Barely Called Tools", "datePublished": "2026-12-13", "dateModified": "2026-12-13", "inLanguage": "en", "author": {"@type": "Person", "name": "hexisteme", "url": "https://hexisteme.github.io/"}, "about": "How a per-row tool error rate with a max(1, n) denominator makes a median-based bootstrap comparison favor model cells whose sessions barely call tools.", "image": "https://hexisteme.github.io/notes/og/bootstrap-favored-models-that-barely-called-tools.png", "publisher": {"@type": "Organization", "name": "hexisteme", "url": "https://hexisteme.github.io/"}}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why did claude-haiku-4-5 and claude-haiku-5-5 have a median tool error rate of 0?", "acceptedAnswer": {"@type": "Answer", "text": "Most of their main rows recorded zero or one tool call. The rate formula scores a row with no tool results as 0, and a row with one result as 0 or 1. For claude-haiku-4-5, 15 of 27 rows recorded no tool calls."}}, {"@type": "Question", "name": "Did the sandbox sessions cause the median of 0?", "acceptedAnswer": {"@type": "Answer", "text": "No. 32 of the 36 rows outside the two sandbox projects scored 0, so the median was 0 either way. The sandbox rows moved the mean: 0.3793 inside them, 0.0838 outside."}}, {"@type": "Question", "name": "Why was the interval against claude-opus-5-5 so narrow?", "acceptedAnswer": {"@type": "Answer", "text": "In my own resampling of the 290 claude-haiku-5-5 main rows, the median was 0 in all 2000 resamples. That suggests the reported interval mostly carried the uncertainty in the Opus median."}}]}
+</script>
+<script data-goatcounter="https://hexisteme.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<h1>A Bootstrap Interval Favored Models That Barely Called Tools</h1>
+<p class="meta"><a href="../">← hexisteme</a> · <a href="./">notes</a> · 2026-12-13</p>
+<div class="note">Three comparable main-agent cells in a weekly model comparison had a median tool error rate of 0. The rate formula scores a row with no tool results as 0, and most rows in the two Haiku cells recorded zero or one tool call. Two sandbox projects moved one cell's mean to 0.3426 without changing its median.</div>
+
+<p>Every week a report compares the models in my agent sessions, cell by cell: model, role, metric. One metric is the tool error rate. In one week's report, three comparable main-agent cells had a median tool error rate of exactly 0: <code>claude-haiku-4-5</code>, <code>claude-haiku-5-5</code> and <code>claude-sonnet-5-5</code>. The bootstrap intervals put <code>claude-haiku-5-5</code> below every Opus cell it was compared with. Against <code>claude-opus-5-5</code>, the estimated difference in medians was -0.0207, with a 95% interval of [-0.0227, -0.0180], from 290 rows on one side and 685 on the other.</p>
+
+<p>The same table gave <code>claude-haiku-5-5</code> a mean of 0.3426, the highest of any main cell. Both summaries describe the same 290 rows. To see why they disagreed, I had to look at what a row is and how its rate is computed.</p>
+
+<h2 id="what-a-row-is-and-what-it-scores-when-nothing-happened">What a row is, and what it scores when nothing happened</h2>
+
+<p>The report's unit is a model epoch: the turns one model handled inside one session's main thread. For each row, the tool error rate is computed like this:</p>
+
+<pre><code>round(tool_error_count / max(1, len(results)), 6)</code></pre>
+
+<p><code>results</code> are the tool results attributed to that epoch. The <code>max(1, …)</code> keeps the division safe. It also gives a row with no tool results a rate of 0, the same score as a row whose tools all succeeded.</p>
+
+<p>For <code>claude-haiku-4-5</code>, 15 of its 27 main rows recorded no tool calls at all, and its median row recorded none. That cell's median is 0 because most of its rows recorded no tool calls.</p>
+
+<h2 id="a-row-with-one-tool-result-can-only-score-0-or-1">A row with one tool result can only score 0 or 1</h2>
+
+<p><code>claude-haiku-5-5</code> had fewer empty rows, 9 of 290. But 281 of its 290 main rows recorded at most one tool call. A row with exactly one tool result can only score 0 or 1, and 288 of the 290 rows scored one of those two values: 189 scored 0 and 99 scored 1. With zeros in the majority, the median is 0 and the upper quartile is 1.</p>
+
+<p>The third cell doesn't fit this explanation. In the later snapshot, the median <code>claude-sonnet-5-5</code> main row recorded 15.5 tool calls, and I haven't worked out why its median was also 0.</p>
+
+<p>The Opus cell is built differently. In a later snapshot of the same database, the median <code>claude-opus-5-5</code> main row recorded 143 tool calls. Its rate is an average over many results. In the report its median was 0.0207 and its lower quartile was 0, so many Opus rows had no errors either. Ranking the two cells by median compares a cell where most rows are a single pass or fail with a cell where most rows average over many calls.</p>
+
+<h2 id="what-the-sandbox-changed-and-what-it-didn-t">What the sandbox changed, and what it didn't</h2>
+
+<p>The <code>claude-haiku-5-5</code> main cell had 9 rows a week earlier, too few for an interval. It reached 290 because 254 rows arrived from two sandbox projects elsewhere in my setup, 233 from one and 21 from the other. Their names mark them as synthetic. 251 of those 254 rows recorded exactly one tool call.</p>
+
+<p>The sandbox rows explain the mean. Their mean tool error rate was 0.3793, and the other 36 rows averaged 0.0838. They don't explain the median. 32 of those 36 other rows scored 0, so the cell's median was 0 with or without the sandbox.</p>
+
+<p>The sandbox moved one summary from ordinary to the worst in the table and left the other where it was. Reading only the interval column, I wouldn't have seen either effect.</p>
+
+<h2 id="why-the-interval-looked-confident">Why the interval looked confident</h2>
+
+<p>I resampled the 290 <code>claude-haiku-5-5</code> main rows 2000 times. The median was 0 in every resample. When one side's median never moves, the interval for the difference only carries the other side's uncertainty. My resampling isn't the report's, but the report shows the same pattern. <code>claude-haiku-4-5</code>, with 27 rows and a different mix, got exactly the same result against <code>claude-opus-5-5</code>: -0.0207 [-0.0227, -0.0180]. Two different cells got the same interval against the same Opus cell. That is what you'd expect if the interval mostly described the Opus median.</p>
+
+<p>Against <code>claude-haiku-4-5</code>, the same report printed a difference of 0 with an interval of [0, 0]. I've written about <a href="https://hexisteme.github.io/notes/a-zero-width-confidence-interval-is-not-precision.html">intervals like that</a> before. Among same-role pairs with at least 20 rows per cell, the report skips a pair only when both cells have a median of 0 and an interquartile range of 0–0. <code>claude-haiku-5-5</code> had an interquartile range of 0–1, so every pair it was in went through.</p>
+
+<p>The report already has a rule for 0/1 data. For binary metrics it compares proportions, not medians. The tool error rate is classed as continuous, so it gets a median interval. In a row with one tool result it behaves like a binary metric, and in a row with none it is a constant.</p>
+
+<h2 id="what-i-d-change">What I'd change</h2>
+
+<p>None of this is in the report yet. These are proposals:</p>
+
+<ul><li>Show, for each cell, the share of rows with no tool results and the median number of tool calls per row, next to the rate.</li><li>Record the rate as missing, not 0, for a row with no tool results.</li><li>Flag a cell when one project supplies most of its rows.</li><li>Tag sessions from synthetic harnesses at ingest, so a comparison can leave them out on purpose.</li></ul>
+
+<p>If one cell's rows mostly have zero or one tool result and another cell's rows have over a hundred, look at the result counts before you rank the medians.</p>
+
+<p>This is observational data. It says nothing about whether any of these models is better or worse at using tools.</p>
+
+<h2>FAQ</h2>
+<h3>Why did claude-haiku-4-5 and claude-haiku-5-5 have a median tool error rate of 0?</h3>
+<p>Most of their main rows recorded zero or one tool call. The rate formula scores a row with no tool results as 0, and a row with one result as 0 or 1. For claude-haiku-4-5, 15 of 27 rows recorded no tool calls.</p>
+<h3>Did the sandbox sessions cause the median of 0?</h3>
+<p>No. 32 of the 36 rows outside the two sandbox projects scored 0, so the median was 0 either way. The sandbox rows moved the mean: 0.3793 inside them, 0.0838 outside.</p>
+<h3>Why was the interval against claude-opus-5-5 so narrow?</h3>
+<p>In my own resampling of the 290 claude-haiku-5-5 main rows, the median was 0 in all 2000 resamples. That suggests the reported interval mostly carried the uncertainty in the Opus median.</p>
+
+<h2>Related notes</h2>
+<ul>
+<li><a href="./a-zero-width-confidence-interval-is-not-precision.html">The Confidence Interval Was [0, 0]. That Was Not Precision.</a></li>
+<li><a href="./passing-python-tests-wrote-production-observations.html">My Python Tests Passed While Writing Synthetic Rows to the Production Log.</a></li>
+<li><a href="./stratified-comparison-20261019.html">Before I Compared the Models, I Had to Decide What Not to Count</a></li>
+</ul>
+
+<div class="cta"><strong>Fixed your problem?</strong> Good — that's the whole point of this page. Every note on this site is free to read. I write one of these up whenever I hit a failure worth recording: agent-fleet operations, harness bugs, and the measurement that proved the fix. <strong><a href="https://hexisteme.beehiiv.com/?modal=signup&amp;utm_campaign=notes-engineering&amp;utm_content=bootstrap-favored-models-that-barely-called-tools">The email list for these notes</a></strong> — no issue has gone out yet, so you would be on it before the first one.</div>
+
+<div class="foot"><a href="../">← hexisteme</a> · <a href="./">notes</a> · <a href="/about/">about</a> · <a href="/editorial-policy/">editorial policy</a> · <a href="/privacy-policy/">privacy</a> · <a href="/contact/">contact</a> · CC-BY 4.0</div>
+</body>
+</html>
