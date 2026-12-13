@@ -266,6 +266,12 @@ a{color:#0969da}h1{font-size:26px}h2{font-size:18px;margin-top:30px;border-botto
   <p>A one-off os.environ check across 3,469 pytest tests found two leaks, both from monkeypatch.delenv. One cleanup call restored the value it was meant to remove, and one on a missing name recorded nothing to undo.</p>
   <span class="tag">python</span><span class="tag">pytest</span><span class="tag">testing</span><span class="tag">debugging</span>
 </div>
+
+<div class="card">
+  <h3><a href="a-backward-clock-jump-counted-as-time-passing.html">A Backward Clock Jump Counted as Time Passing</a></h3>
+  <p>My monitor needed two closed-port samples at least 240 seconds apart before it reported a fault. A sample taken after the wall clock moved back 600 seconds counted as the second one.</p>
+  <span class="tag">monitoring</span><span class="tag">python</span><span class="tag">devops</span><span class="tag">debugging</span>
+</div>
 <div class="card">
   <h3><a href="the-checkpoint-remembered-the-result-not-the-request.html">The Checkpoint Remembered the Result, Not the Request</a></h3>
   <p>A checkpoint-before-verify fix correctly recorded a video ID the moment it came back, but the resume path re-derived what counted as correct from today's CLI flags and config instead of the request the checkpoint had actually recorded — and a clean resume set off a false "downgrade detected" alarm.</p>
