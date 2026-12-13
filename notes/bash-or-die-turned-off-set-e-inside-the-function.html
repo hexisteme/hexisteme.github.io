@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-7043920969859832">
+<title>Calling a Bash Function With || die Made It Ignore set -e — hexisteme notes</title>
+<meta name="description" content="My root-run script called a copy-then-rename function as publish_file ... || die. On bash 3.2.57 that made the whole function ignore set -e, so a failed copy could still reach the rename.">
+<link rel="canonical" href="https://hexisteme.github.io/notes/bash-or-die-turned-off-set-e-inside-the-function.html">
+<meta name="robots" content="max-image-preview:large">
+<meta name="author" content="hexisteme">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Calling a Bash Function With || die Made It Ignore set -e">
+<meta property="og:description" content="My root-run script called a copy-then-rename function as publish_file ... || die. On bash 3.2.57 that made the whole function ignore set -e, so a failed copy could still reach the rename.">
+<meta property="og:url" content="https://hexisteme.github.io/notes/bash-or-die-turned-off-set-e-inside-the-function.html">
+<meta property="og:site_name" content="hexisteme notes">
+<meta property="og:image" content="https://hexisteme.github.io/notes/og/bash-or-die-turned-off-set-e-inside-the-function.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:published_time" content="2026-12-13">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Calling a Bash Function With || die Made It Ignore set -e">
+<meta name="twitter:description" content="My root-run script called a copy-then-rename function as publish_file ... || die. On bash 3.2.57 that made the whole function ignore set -e, so a failed copy could still reach the rename.">
+<meta name="twitter:image" content="https://hexisteme.github.io/notes/og/bash-or-die-turned-off-set-e-inside-the-function.png">
+<style>
+body{font:16px/1.75 -apple-system,system-ui,sans-serif;max-width:780px;margin:0 auto;padding:28px 24px;color:#1a1a1a}
+a{color:#0969da}h1{font-size:26px;line-height:1.3;margin-bottom:6px}h2{font-size:19px;margin-top:36px;border-bottom:1px solid #e8e8e8;padding-bottom:5px}h3{font-size:16px;margin-top:24px}
+code{background:#f6f8fa;border-radius:4px;padding:1px 6px;font-size:13.5px;font-family:ui-monospace,monospace}
+pre{background:#f6f8fa;border-radius:8px;padding:16px;overflow-x:auto;font-size:13.5px;font-family:ui-monospace,monospace;line-height:1.5}
+table{border-collapse:collapse;width:100%;margin:14px 0}th,td{border:1px solid #e0e0e0;padding:8px 12px;text-align:left}th{background:#f6f8fa;font-weight:600}
+.note{background:#f0f7ff;border-left:3px solid #0969da;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
+.warn{background:#fff8e1;border-left:3px solid #f0a500;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
+.meta{font-size:13px;color:#666}.foot{font-size:13px;color:#666;border-top:1px solid #e8e8e8;margin-top:40px;padding-top:14px}
+.cta{font-size:14px;color:#444;border-top:1px solid #e8e8e8;margin-top:32px;padding-top:16px}
+.aside{font-size:14px;color:#444;margin-top:16px}.offer{font-size:14px;color:#444;border-top:1px solid #e8e8e8;margin-top:16px;padding-top:16px}.table-scroll{overflow-x:auto;margin:14px 0}.table-scroll>table{margin:0}.table-scroll:focus-visible{outline:2px solid #0969da;outline-offset:2px}body{overflow-wrap:break-word}</style>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Calling a Bash Function With || die Made It Ignore set -e", "datePublished": "2026-12-13", "dateModified": "2026-12-13", "inLanguage": "en", "author": {"@type": "Person", "name": "hexisteme", "url": "https://hexisteme.github.io/"}, "about": "How set -e is ignored inside a Bash function called anywhere but last in a && or || list, in an if test, or inside a command substitution, and how to call a copy-then-rename helper so its first failed step stops the script.", "image": "https://hexisteme.github.io/notes/og/bash-or-die-turned-off-set-e-inside-the-function.png", "publisher": {"@type": "Organization", "name": "hexisteme", "url": "https://hexisteme.github.io/"}}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why does f || die make bash ignore set -e inside the function f?", "acceptedAnswer": {"@type": "Answer", "text": "Bash ignores set -e for every command in a && or || list except the last, and a function called there runs its whole body with set -e ignored. A failed step no longer stops the function, and the function returns the status of its last command. If that command succeeded, die never runs."}}, {"@type": "Question", "name": "Do if f or out=$(f) || die have the same problem?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. On bash 3.2.57 both ran the function past a failed cat. Command substitution goes further: in bash 3.2's default mode it runs without set -e at all, so even a plain out=$(f) left RENAMED in out and exited 0. With --posix, the same line stopped."}}, {"@type": "Question", "name": "Does an ERR trap catch a failure inside a function under set -e?", "acceptedAnswer": {"@type": "Answer", "text": "An ERR trap is not inherited by functions unless set -E is on. With set -euo pipefail, a failed step inside a plainly called function exited 1 without running the trap; with -E added, the trap ran. With -E and f || echo DIE, the failed step neither ran the trap nor stopped the function, and the script exited 0."}}, {"@type": "Question", "name": "How should I call a Bash function that must stop at its first failure?", "acceptedAnswer": {"@type": "Answer", "text": "Call it as a plain statement from a context where set -e applies, including the calls above it, and keep each step inside it a plain command or check it with || return 1. Print the failure message from an EXIT trap. If you need its output, make the function return 1 itself on any failed step."}}]}
+</script>
+<script data-goatcounter="https://hexisteme.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<h1>Calling a Bash Function With || die Made It Ignore set -e</h1>
+<p class="meta"><a href="../">← hexisteme</a> · <a href="./">notes</a> · 2026-12-13</p>
+<div class="note">On macOS bash 3.2.57, calling a function as f || die made bash ignore set -e for the whole function body. A copy step inside it could fail and the function would still go on to its rename. In a reproduction, die never ran and the script exited 0.</div>
+
+<p>I have a script that runs as root and replaces one file atomically. Its helper, <code>publish_file</code>, copies the new version into a temporary <code>.part</code> file with <code>cat</code>, sets the owner, mode and flags, then renames the temporary file over the target. The script starts with <code>set -euo pipefail</code>, and the first version called the helper like this:</p>
+
+<pre><code>publish_file &quot;$src&quot; &quot;$dst&quot; &quot;$owner&quot; &quot;$mode&quot; || die &quot;could not publish $dst&quot;</code></pre>
+
+<p>I read that line as two layers of protection. <code>set -e</code> would stop the function at its first failed step, and <code>die</code> would say what went wrong. During a review I ran the failure path instead of reading it. The copy could fail and the function would still go on to the rename.</p>
+
+<h2 id="the-smallest-reproduction">The smallest reproduction</h2>
+
+<p>This is macOS <code>/bin/bash</code>, GNU bash 3.2.57. I didn't measure other versions.</p>
+
+<pre><code>set -euo pipefail
+f() { cat /nonexistent-xyz &gt; /dev/null; echo &quot;RENAMED&quot;; }
+f || echo &quot;DIE&quot;</code></pre>
+
+<p><code>cat</code> prints its "No such file or directory" error, then the function prints <code>RENAMED</code>. The script exits 0. <code>DIE</code> never prints.</p>
+
+<p>The bash 3.2 man page on macOS lists the places where <code>set -e</code> doesn't exit: the commands after <code>while</code> or <code>until</code>, the test of an <code>if</code>, part of a <code>&amp;&amp;</code> or <code>||</code> list, and a command negated with <code>!</code>. In a list, that covers every command except the last one. <code>true &amp;&amp; f</code> did stop at the failed <code>cat</code> and exit 1. The page doesn't say what the exception means for a function called in one of those places. In practice, the whole body ran with <code>-e</code> ignored.</p>
+
+<p>So the failed <code>cat</code> didn't stop the function, and the function returned the status of its last command, an <code>echo</code> that succeeded. <code>|| die</code> only runs on a nonzero status, so it had nothing to react to. The call that was meant to add a layer of protection switched off the first one, and the successful last command hid the failure from the second.</p>
+
+<p>The same thing happened in two other shapes:</p>
+
+<ul><li><code>if f; then echo ok; fi</code> printed the <code>cat</code> error, then <code>RENAMED</code>, then <code>ok</code>.</li><li><code>out=$(f) || echo DIE</code> printed the <code>cat</code> error, left <code>RENAMED</code> in <code>out</code>, and never printed <code>DIE</code>. The script exited 0.</li></ul>
+
+<p>The second one turned out not to depend on the <code>||</code>. In its default mode, bash 3.2 runs a command substitution without <code>-e</code> at all, so a plain <code>out=$(f)</code> also left <code>RENAMED</code> in <code>out</code> and exited 0. With <code>--posix</code>, the same line stopped the script.</p>
+
+<p>The ignored context also carries through nested calls. When <code>outer</code> called <code>inner</code> as a plain statement and the script called <code>outer || echo DIE</code>, the failed <code>cat</code> inside <code>inner</code> stopped nothing. Both functions finished, <code>DIE</code> never printed, and the script exited 0.</p>
+
+<h2 id="an-err-trap-didn-t-fill-the-gap">An ERR trap didn't fill the gap</h2>
+
+<p>The next idea was to move the message into a trap. With <code>set -euo pipefail</code> and <code>trap 'echo TRAPPED &gt;&amp;2' ERR</code>, a function called as a plain statement whose <code>cat</code> failed did stop the script with exit code 1, but <code>TRAPPED</code> never printed. The ERR trap isn't inherited by functions unless <code>-E</code> (errtrace) is set. With <code>set -eEuo pipefail</code>, the same script printed <code>TRAPPED</code> and exited 1.</p>
+
+<p><code>-E</code> didn't rescue the original call, though. With <code>set -eEuo pipefail</code>, <code>f || echo DIE</code> still printed <code>RENAMED</code>, never printed <code>TRAPPED</code>, and exited 0.</p>
+
+<h2 id="what-i-changed">What I changed</h2>
+
+<p>The helper is now called as a plain statement with no <code>||</code>, inside a <code>main</code> function that the script also calls as a plain statement. That keeps <code>set -e</code> live inside it, so the first failed step ends the script before the rename. The call site has a comment explaining why, because the <code>|| die</code> version looks like an improvement to anyone reading it later.</p>
+
+<p>The failure message moved to an EXIT trap. The script records which phase it is in. If it exits with a nonzero status after a phase has been recorded, the trap prints the phase that failed and what to do next.</p>
+
+<p>Some calls need a function's output. In its default mode, bash 3.2 runs a function inside a command substitution without <code>-e</code>, whether or not <code>|| die</code> follows. So those functions check their own steps and <code>return 1</code> explicitly, and the caller writes <code>value=$(f) || die</code>. The hash function, for example, returns 1 unless its output is 64 hex characters.</p>
+
+<p>I also stopped putting command substitutions inside <code>[[ ]]</code> comparisons and inside the arguments of the lines the script prints. In both places the substitution's failure status is lost, and the surrounding command's status is what counts.</p>
+
+<p>The tests cover each of these:</p>
+
+<ul><li>When the copy fails, the script stops before the rename.</li><li>A successful run replaces the file atomically with the expected mode.</li><li>A check on the script's source asserts that <code>publish_file</code> is called in exactly two places, never followed by <code>||</code> and never split with a line continuation.</li><li>The hash function rejects output that isn't hex.</li><li>No command substitution appears inside <code>[[ ]]</code> or the printed lines in the main flow.</li></ul>
+
+<p>The source-text check is crude. I kept it because this bug comes back through a well-meant edit, and a behavior test only catches it if someone also thinks to break the copy.</p>
+
+<h2 id="what-i-take-from-it">What I take from it</h2>
+
+<p>In bash, whether <code>set -e</code> stops a function depends on the context it runs in: how it was called, and how its callers were called. It also depends on each step. A step inside the function that is itself part of a list, like <code>false &amp;&amp; :</code>, didn't stop a plainly called function either. A function whose last step can't be undone, like a rename over a live file, has to stop at its first failure. Call it as a plain statement from a context where <code>set -e</code> still applies and keep each step a plain command, or have each step check itself with <code>|| return 1</code>.</p>
+
+<h2>FAQ</h2>
+<h3>Why does f || die make bash ignore set -e inside the function f?</h3>
+<p>Bash ignores set -e for every command in a &amp;&amp; or || list except the last, and a function called there runs its whole body with set -e ignored. A failed step no longer stops the function, and the function returns the status of its last command. If that command succeeded, die never runs.</p>
+<h3>Do if f or out=$(f) || die have the same problem?</h3>
+<p>Yes. On bash 3.2.57 both ran the function past a failed cat. Command substitution goes further: in bash 3.2's default mode it runs without set -e at all, so even a plain out=$(f) left RENAMED in out and exited 0. With --posix, the same line stopped.</p>
+<h3>Does an ERR trap catch a failure inside a function under set -e?</h3>
+<p>An ERR trap is not inherited by functions unless set -E is on. With set -euo pipefail, a failed step inside a plainly called function exited 1 without running the trap; with -E added, the trap ran. With -E and f || echo DIE, the failed step neither ran the trap nor stopped the function, and the script exited 0.</p>
+<h3>How should I call a Bash function that must stop at its first failure?</h3>
+<p>Call it as a plain statement from a context where set -e applies, including the calls above it, and keep each step inside it a plain command or check it with || return 1. Print the failure message from an EXIT trap. If you need its output, make the function return 1 itself on any failed step.</p>
+
+<h2>Related notes</h2>
+<ul>
+<li><a href="./a-check-that-never-ran-is-not-passing.html">A Check That Has Never Run Is Not Passing</a></li>
+<li><a href="./scheduled-step-failed-heartbeat-stayed-green.html">The Scheduled Step Failed on Night One. The Heartbeat Stayed Green.</a></li>
+<li><a href="./ai-agent-can-withdraw-but-not-approve.html">My AI Agent Can Withdraw a Claim but Not Approve One</a></li>
+</ul>
+
+<div class="cta"><strong>Fixed your problem?</strong> Good — that's the whole point of this page. Every note on this site is free to read. I write one of these up whenever I hit a failure worth recording: agent-fleet operations, harness bugs, and the measurement that proved the fix. <strong><a href="https://hexisteme.beehiiv.com/?modal=signup&amp;utm_campaign=notes-engineering&amp;utm_content=bash-or-die-turned-off-set-e-inside-the-function">The email list for these notes</a></strong> — no issue has gone out yet, so you would be on it before the first one.</div>
+
+<div class="foot"><a href="../">← hexisteme</a> · <a href="./">notes</a> · <a href="/about/">about</a> · <a href="/editorial-policy/">editorial policy</a> · <a href="/privacy-policy/">privacy</a> · <a href="/contact/">contact</a> · CC-BY 4.0</div>
+</body>
+</html>
