@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-7043920969859832">
+<title>Swift 6.4 Delegate Callbacks After a @MainActor Hop: In Order per Thread, Not Across Four Threads — hexisteme notes</title>
+<meta name="description" content="A nonisolated Objective-C delegate that hops to the main actor kept each thread&#x27;s callbacks in order in my Swift 6.4 tests, but four threads at once did not keep a global order. In a separate stand-in test, banner identity on the main actor rejected results from a replaced banner.">
+<link rel="canonical" href="https://hexisteme.github.io/notes/swift-6-mainactor-hop-callback-order-across-threads.html">
+<meta name="robots" content="max-image-preview:large">
+<meta name="author" content="hexisteme">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Swift 6.4 Delegate Callbacks After a @MainActor Hop: In Order per Thread, Not Across Four Threads">
+<meta property="og:description" content="A nonisolated Objective-C delegate that hops to the main actor kept each thread&#x27;s callbacks in order in my Swift 6.4 tests, but four threads at once did not keep a global order. In a separate stand-in test, banner identity on the main actor rejected results from a replaced banner.">
+<meta property="og:url" content="https://hexisteme.github.io/notes/swift-6-mainactor-hop-callback-order-across-threads.html">
+<meta property="og:site_name" content="hexisteme notes">
+<meta property="og:image" content="https://hexisteme.github.io/notes/og/swift-6-mainactor-hop-callback-order-across-threads.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:published_time" content="2026-12-16">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Swift 6.4 Delegate Callbacks After a @MainActor Hop: In Order per Thread, Not Across Four Threads">
+<meta name="twitter:description" content="A nonisolated Objective-C delegate that hops to the main actor kept each thread&#x27;s callbacks in order in my Swift 6.4 tests, but four threads at once did not keep a global order. In a separate stand-in test, banner identity on the main actor rejected results from a replaced banner.">
+<meta name="twitter:image" content="https://hexisteme.github.io/notes/og/swift-6-mainactor-hop-callback-order-across-threads.png">
+<style>
+body{font:16px/1.75 -apple-system,system-ui,sans-serif;max-width:780px;margin:0 auto;padding:28px 24px;color:#1a1a1a}
+a{color:#0969da}h1{font-size:26px;line-height:1.3;margin-bottom:6px}h2{font-size:19px;margin-top:36px;border-bottom:1px solid #e8e8e8;padding-bottom:5px}h3{font-size:16px;margin-top:24px}
+code{background:#f6f8fa;border-radius:4px;padding:1px 6px;font-size:13.5px;font-family:ui-monospace,monospace}
+pre{background:#f6f8fa;border-radius:8px;padding:16px;overflow-x:auto;font-size:13.5px;font-family:ui-monospace,monospace;line-height:1.5}
+table{border-collapse:collapse;width:100%;margin:14px 0}th,td{border:1px solid #e0e0e0;padding:8px 12px;text-align:left}th{background:#f6f8fa;font-weight:600}
+.note{background:#f0f7ff;border-left:3px solid #0969da;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
+.warn{background:#fff8e1;border-left:3px solid #f0a500;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
+.meta{font-size:13px;color:#666}.foot{font-size:13px;color:#666;border-top:1px solid #e8e8e8;margin-top:40px;padding-top:14px}
+.cta{font-size:14px;color:#444;border-top:1px solid #e8e8e8;margin-top:32px;padding-top:16px}
+.aside{font-size:14px;color:#444;margin-top:16px}.offer{font-size:14px;color:#444;border-top:1px solid #e8e8e8;margin-top:16px;padding-top:16px}.table-scroll{overflow-x:auto;margin:14px 0}.table-scroll>table{margin:0}.table-scroll:focus-visible{outline:2px solid #0969da;outline-offset:2px}body{overflow-wrap:break-word}</style>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Swift 6.4 Delegate Callbacks After a @MainActor Hop: In Order per Thread, Not Across Four Threads", "datePublished": "2026-12-16", "dateModified": "2026-12-16", "inLanguage": "en", "author": {"@type": "Person", "name": "hexisteme", "url": "https://hexisteme.github.io/"}, "about": "Callback ordering and stale-result handling for a nonisolated Objective-C delegate that hops to the main actor in Swift 6.4.", "image": "https://hexisteme.github.io/notes/og/swift-6-mainactor-hop-callback-order-across-threads.png", "publisher": {"@type": "Organization", "name": "hexisteme", "url": "https://hexisteme.github.io/"}}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do delegate callbacks keep their order after hopping to the main actor with Task { @MainActor in }?", "acceptedAnswer": {"@type": "Answer", "text": "In my Swift 6.4 tests, callbacks from one thread kept their order in all 12 runs, and so did two threads forced to take turns. With four threads firing at once, each thread kept its own order, but the global order went down at 117 to 1,205 places per run out of 8,003 adjacent pairs. I treat that as an observation, not a guarantee."}}, {"@type": "Question", "name": "Does the Google Mobile Ads banner delegate declare its callbacks @MainActor?", "acceptedAnswer": {"@type": "Answer", "text": "Google's current Swift reference, checked on 2026-12-16, declares both load callbacks @MainActor, and so do the 13.x headers I had locally. The 11.13.0 headers I read, from the CocoaPods distribution, had no isolation annotation. Check the version you ship."}}, {"@type": "Question", "name": "How do I reject callbacks from a replaced banner?", "acceptedAnswer": {"@type": "Answer", "text": "Keep the identity of the current banner in a @MainActor object, have each callback hop with its banner's identity, and drop results from any other banner. ObjectIdentifier only tells objects apart while both are alive, and it can't tell two loads of the same banner apart."}}]}
+</script>
+<script data-goatcounter="https://hexisteme.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<h1>Swift 6.4 Delegate Callbacks After a @MainActor Hop: In Order per Thread, Not Across Four Threads</h1>
+<p class="meta"><a href="../">← hexisteme</a> · <a href="./">notes</a> · 2026-12-16</p>
+<div class="note">A nonisolated Objective-C delegate that hops to the main actor with <code>Task { @MainActor in }</code> kept each thread's callbacks in order in my Swift 6.4 tests. With four threads firing at once, the global order went down at 117 to 1,205 places per run. In a separate stand-in test, banner identity checked on the main actor rejected results from a replaced banner.</div>
+
+<p>My <a href="https://hexisteme.github.io/notes/swift-6-objc-delegate-mainactor-coordinator-isolated-conformance.html">last note</a> ended with a pattern for an Objective-C delegate in Swift 6: keep the coordinator <code>nonisolated</code>, let the callbacks run on whatever thread calls them, and hop to the main actor with <code>Task { @MainActor in }</code> for UI work. It survived the background-thread test that crashed three other versions.</p>
+
+<p>Two questions came up in the comments that I hadn't measured. Does a burst of callbacks reach the main actor in the order it was sent? And if the order can't be trusted, which callbacks should carry an identity so a stale result can't win? Answering them made me check something I'd skipped too: what the ad SDK itself declares.</p>
+
+<h2 id="the-sdk-s-declaration-depends-on-the-version">The SDK's declaration depends on the version</h2>
+
+<p>The banner delegate in my app is <code>GADBannerViewDelegate</code> from the Google Mobile Ads SDK. When I checked the app's lockfile this month, it resolved version 11.13.0, under a rule that accepts anything from 11.0.0 up to the next major version. I don't have the lockfile from April. In the 11.13.0 <code>GADBannerViewDelegate.h</code>, the protocol and its load success and failure callbacks carry no isolation annotation. I read that header from the CocoaPods distribution of the same version, not from the SPM binary my app downloaded, so it isn't a byte-for-byte check.</p>
+
+<p>Google's current Swift reference, which I checked on 2026-12-16, declares both load callbacks, <code>bannerViewDidReceiveAd</code> and <code>bannerView(_:didFailToReceiveAdWithError:)</code>, as <code>@MainActor</code>. The 13.x headers I had locally (13.2, 13.10 and 13.11) say the same.</p>
+
+<p>That's consistent with the April error. The compiler said my <code>@MainActor</code> conformance crossed into main actor-isolated code, which is what you'd expect when the requirements are nonisolated. Against a version that declares the callbacks <code>@MainActor</code>, the requirements and the coordinator would agree. I still haven't measured which thread the SDK calls from.</p>
+
+<p>So the rule now starts one step earlier: read what the Swift import of the SDK version you ship declares. If the requirement is nonisolated, or you can't tell, use the nonisolated coordinator and the hop.</p>
+
+<h2 id="does-the-order-survive-the-hop">Does the order survive the hop?</h2>
+
+<p>I reused the <code>NSCacheDelegate</code> stand-in from last time, with <code>countLimit = 1</code> to provoke evictions. Inside each callback, the delegate takes a global sequence number under a lock, then reads the thread's QoS and creates the task, and the main-actor helper appends the number to a list. The full probe also records the thread name and a per-thread counter, which is how I checked each thread's order separately. This excerpt shows only the global sequence:</p>
+
+<pre><code>nonisolated final class Coordinator: NSObject, NSCacheDelegate {
+    func cache(_ cache: NSCache&lt;AnyObject, AnyObject&gt;, willEvictObject obj: Any) {
+        let g = Shared.entry.next()   // global sequence number, taken under a lock
+        Task { @MainActor in
+            Coordinator.record(g)
+        }
+    }
+
+    @MainActor static var log: [Int] = []
+    @MainActor static func record(_ g: Int) { log.append(g) }
+}</code></pre>
+
+<p>Then I counted the places where a recorded number is smaller than the one right before it. I have saved output from 12 runs of each of three setups, on Swift 6.4 in Swift 6 mode. In half of each setup's runs the main thread waited for the producer threads to finish before it ran the main loop, so the tasks piled up. In the other half, I started the main run loop before waiting for the producers to finish.</p>
+
+<div class="table-scroll" role="region" aria-label="Table 1: Does the order survive the hop?" tabindex="0">
+<table>
+<thead><tr><th>Setup</th><th>Recorded per run</th><th>Places where the order went down</th></tr></thead>
+<tbody>
+<tr><td>One background thread</td><td>2,001</td><td>0 in all 12 runs</td></tr>
+<tr><td>Two threads taking turns, user-interactive and utility QoS</td><td>4,002</td><td>0 in all 12 runs</td></tr>
+<tr><td>Four threads at once, each on its own cache</td><td>8,004</td><td>117 to 1,205 per run, out of 8,003 adjacent pairs</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>In the four-thread runs, each thread's own callbacks stayed in that thread's order every time. Every drop was between threads.</p>
+
+<p>The two-thread row is easy to over-read. Semaphores forced the two threads to take turns calling <code>setObject</code>, and the recorded callbacks alternated almost perfectly: 4,001 switches in all but one run and 4,000 in that one. Nothing went backwards. The turn-taking was my test's doing, and I didn't record the tasks' own priorities.</p>
+
+<p>Two more limits. I didn't record when each task was enqueued, so I can't say whether the drops happened before the tasks reached the main actor or after. And the count is of places where the sequence went down, not of how many tasks moved.</p>
+
+<p>I wouldn't build on the single-thread result either. It held in these runs, and that's all it is: an observation, not a guarantee I read in the language rules. In the four-thread setup the producers ran independently. The lock gave me a reference order inside the callbacks, but I didn't measure enqueue order. Even on one thread, a slow request sent first can finish after a faster one sent later, so arrival order doesn't tell you which result is newest.</p>
+
+<h2 id="drop-stale-results-on-the-main-actor">Drop stale results on the main actor</h2>
+
+<p>If arrival order can't say which result belongs on screen, something else has to. For a banner, the callbacks that can overwrite newer state are load success and load failure. When the banner is replaced, I keep the identity of the new one in a main-actor object and let each callback bring its banner's identity with it.</p>
+
+<p>I tested this against a stand-in protocol, not the SDK. It's an <code>@objc</code> protocol marked explicitly <code>nonisolated</code>, to model the unannotated requirements in the 11.13.0 headers. Logging is removed here:</p>
+
+<pre><code>@objc nonisolated protocol BannerDelegate: NSObjectProtocol {
+    @objc optional func bannerViewDidReceiveAd(_ bannerView: BannerView)
+    @objc optional func bannerView(_ bannerView: BannerView, didFailToReceiveAdWithError error: Error)
+}
+nonisolated final class BannerView: NSObject { weak var delegate: BannerDelegate? }
+
+@MainActor final class BannerLoadState {
+    private var current: ObjectIdentifier?
+    var applied: [String] = []
+    func begin(_ banner: BannerView) { current = ObjectIdentifier(banner) }
+    func apply(loaded: Bool, from id: ObjectIdentifier, tag: String) {
+        precondition(Thread.isMainThread)
+        guard id == current else { applied.append(&quot;drop:\(tag)&quot;); return }
+        applied.append(&quot;apply:\(tag)&quot;)
+    }
+}
+
+nonisolated final class Coordinator: NSObject, BannerDelegate {
+    let state: BannerLoadState
+    init(state: BannerLoadState) { self.state = state }
+
+    func bannerViewDidReceiveAd(_ bannerView: BannerView) {
+        let id = ObjectIdentifier(bannerView), state = state, onMain = Thread.isMainThread
+        Task { @MainActor in state.apply(loaded: true, from: id, tag: &quot;ok(main=\(onMain))&quot;) }
+    }
+    func bannerView(_ bannerView: BannerView, didFailToReceiveAdWithError error: Error) {
+        let id = ObjectIdentifier(bannerView), state = state, onMain = Thread.isMainThread
+        Task { @MainActor in state.apply(loaded: false, from: id, tag: &quot;fail(main=\(onMain))&quot;) }
+    }
+}</code></pre>
+
+<p>The task captures the identifier, the <code>onMain</code> flag and the state object. This <code>@MainActor</code> state class has no superclass, so it's implicitly <code>Sendable</code>, and handing it to the task is allowed. Neither the coordinator nor the banner goes into the task.</p>
+
+<p>The test creates two banners and points the state at the first, then at the second, as if the banner had been replaced. From a background queue it calls the old banner's failure callback and then the new banner's success callback. After one second of the main run loop it printed:</p>
+
+<pre><code>drop:fail(main=false) apply:ok(main=false)</code></pre>
+
+<p>Both callbacks ran off the main thread, the old banner's failure was dropped and the new banner's success was applied. It exited 0 in Swift 6 language mode, with and without <code>-default-isolation MainActor</code>. To imitate an SDK calling from the background, the harness passes the coordinator through <code>nonisolated(unsafe)</code> and captures the non-<code>Sendable</code> <code>BannerView</code> in a <code>@Sendable</code> closure. The only warnings were on those two capture lines. The coordinator and the state object got none, and the state object only logs which results passed the check.</p>
+
+<h2 id="where-the-identity-runs-out">Where the identity runs out</h2>
+
+<p>The load callbacks pass the banner, and the failure callback also passes an error. Neither carries anything I supplied that says which <code>load()</code> call it answers, so the identity can only be the banner. <code>ObjectIdentifier</code> tells two objects apart only while both are alive. A queued task can outlive its banner, and a new banner can reuse the freed address before that task runs, and then a stale result would pass the check. Reloading the same banner keeps the same identity, so two loads of one banner can't be told apart at all. I haven't tested either failure case or a fix for it.</p>
+
+<p>A reader asked whether every callback should carry an identity. I'd separate tagging from gating. Tag events with the banner they came from when you need attribution. Gate only the updates that could overwrite newer state. <code>bannerViewDidRecordImpression</code> and <code>bannerViewDidRecordClick</code> report something that already happened to an ad, so I keep them for analytics even when they come from an older banner. If one of them also changes the current banner's UI, that part gets gated too.</p>
+
+<h2 id="what-changed-in-the-rule">What changed in the rule</h2>
+
+<p>After the April build failure my rule said Objective-C protocols are nonisolated, so make the coordinator a plain class. The last note's test added the word <code>nonisolated</code>. Now the rule starts with the SDK: check what the version you ship declares. If the requirement is nonisolated or you can't tell, write <code>nonisolated final class Coordinator</code>, keep UI state in a <code>@MainActor</code> object, and hop with values the task can safely capture. Don't use arrival order to decide which result belongs on screen. When a banner is replaced, check on the main actor that the callback came from the current banner, and remember that this check can't tell two loads of the same banner apart.</p>
+
+<p>When I last checked, my iOS projects were in Swift 6.0 language mode, and I haven't run any of this against the ad SDK.</p>
+
+<h2>FAQ</h2>
+<h3>Do delegate callbacks keep their order after hopping to the main actor with Task { @MainActor in }?</h3>
+<p>In my Swift 6.4 tests, callbacks from one thread kept their order in all 12 runs, and so did two threads forced to take turns. With four threads firing at once, each thread kept its own order, but the global order went down at 117 to 1,205 places per run out of 8,003 adjacent pairs. I treat that as an observation, not a guarantee.</p>
+<h3>Does the Google Mobile Ads banner delegate declare its callbacks @MainActor?</h3>
+<p>Google's current Swift reference, checked on 2026-12-16, declares both load callbacks @MainActor, and so do the 13.x headers I had locally. The 11.13.0 headers I read, from the CocoaPods distribution, had no isolation annotation. Check the version you ship.</p>
+<h3>How do I reject callbacks from a replaced banner?</h3>
+<p>Keep the identity of the current banner in a @MainActor object, have each callback hop with its banner's identity, and drop results from any other banner. ObjectIdentifier only tells objects apart while both are alive, and it can't tell two loads of the same banner apart.</p>
+
+<h2>Related notes</h2>
+<ul>
+<li><a href="./swift-6-objc-delegate-mainactor-coordinator-isolated-conformance.html">Swift 6.4 Compiles a @MainActor Delegate Three Ways. All Three Trap Off the Main Thread.</a></li>
+<li><a href="./app-store-connect-api-hard-limits.html">Three App Store Connect API Hard Limits That Only Bite at a Fast Release Cadence</a></li>
+</ul>
+
+<div class="cta"><strong>Fixed your problem?</strong> Good — that's the whole point of this page. Every note on this site is free to read. I write one of these up whenever I hit a failure worth recording: agent-fleet operations, harness bugs, and the measurement that proved the fix. <strong><a href="https://hexisteme.beehiiv.com/?modal=signup&amp;utm_campaign=notes-engineering&amp;utm_content=swift-6-mainactor-hop-callback-order-across-threads">The email list for these notes</a></strong> — no issue has gone out yet, so you would be on it before the first one.</div>
+
+<div class="foot"><a href="../">← hexisteme</a> · <a href="./">notes</a> · <a href="/about/">about</a> · <a href="/editorial-policy/">editorial policy</a> · <a href="/privacy-policy/">privacy</a> · <a href="/contact/">contact</a> · CC-BY 4.0</div>
+</body>
+</html>
