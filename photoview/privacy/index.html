@@ -24,7 +24,7 @@
 <body>
 <p class="back"><a href="../">← 오늘의 피냐루</a></p>
 <h1>개인정보처리방침</h1>
-<p class="meta">최종 수정일: 2026-12-14 · Effective: 2026-12-14</p>
+<p class="meta">최종 수정일: 2026-12-22 · Effective: 2026-12-22</p>
 
 
 <p>
@@ -57,14 +57,19 @@
       <td>기기 안에서만 처리 · 잰 값과 풀이는 저장하지 않음 · 외부 전송 없음</td>
     </tr>
     <tr>
-      <td>사주 프로필(별명, 고른 경우 성별, 생년월일시·양력/음력, 출생지 이름·좌표·시간대)</td>
+      <td>사주 프로필(별명, 고른 경우 성별, 생년월일시·양력/음력, 출생지 이름·좌표·시간대, 프로필 구분 번호)</td>
       <td>사주 풀이, 오늘 안내</td>
       <td>기기에 저장 · 서버 전송 없음 · 기기 백업에서 제외</td>
     </tr>
     <tr>
-      <td>함께 보기 열림 기록(프로필마다 보상형 광고를 보고 연 시각)</td>
-      <td>한 번 연 프로필의 「관상과 사주 함께 보기」를 다시 광고 없이 열기</td>
-      <td>기기 설정에 저장 · 서버 전송 없음 · 그 프로필이나 모든 로컬 데이터를 지우면 함께 지움</td>
+      <td>함께 보기 열림 기록(프로필 구분 번호와 처음 연 시각 — 광고를 불러오지 못해 광고 없이 열린 때도 적음)</td>
+      <td>한 번 연 프로필의 「관상과 사주 함께 보기」를 보상형 광고를 또 보지 않고 열기</td>
+      <td>기기 설정에 저장 · 서버 전송 없음 · 기기 백업에 들어갈 수 있음(4항) · 그 프로필이나 모든 로컬 데이터를 지우면 함께 지움</td>
+    </tr>
+    <tr>
+      <td>주제 읽기 열림 기록(사주는 프로필 구분 번호와 고른 주제, 관상은 고른 주제, 함께 처음 연 시각 — 광고를 불러오지 못해 광고 없이 열린 때도 적음, 얼굴·생일·풀이 값은 넣지 않음)</td>
+      <td>한 번 연 주제(연애·사랑, 사람 관계, 일·진로, 돈·재물)를 보상형 광고를 또 보지 않고 열기</td>
+      <td>기기 설정에 저장 · 서버 전송 없음 · 기기 백업에 들어갈 수 있음(4항) · 사주 주제는 그 프로필을 지우면, 사주·관상 주제 모두 모든 로컬 데이터를 지우면 함께 지움</td>
     </tr>
     <tr>
       <td>오늘 안내 기록(최근 7일에 보인 카드, [해 봤어요]를 누른 날과 그 제안)</td>
@@ -133,9 +138,9 @@
 <h2>3. 제3자 서비스</h2>
 <h3>3.1 Google AdMob (광고)</h3>
 <p>
-  본 앱은 관상·사주·함께 보기 결과 화면 하단 배너와, 사용자가 직접 고를 때만 보는 보상형 광고를 씁니다.
-  광고 제공·측정·부정 사용 방지를 위해 Google AdMob SDK가 다음 정보를 처리할 수 있습니다:
-  기기 식별자(광고 식별자 IDFA는 추적을 허용한 경우에만), IP 주소로 추정한 대략적 위치, 광고 상호작용, 충돌·성능 등 진단 정보.
+  본 앱은 관상·사주·함께 보기 결과와 주제 읽기 화면 하단 배너와, 사용자가 직접 고를 때만 보는 보상형 광고를 씁니다.
+  광고 제공·측정·분석·부정 사용 방지와 오류·성능 개선을 위해 Google AdMob SDK가 다음 정보를 처리할 수 있습니다:
+  기기 식별자(광고 식별자 IDFA는 추적을 허용한 경우에만), IP 주소로 추정한 대략적 위치, 광고를 보거나 누른 기록, 앱 사용 상호작용(앱 실행·누르기 등), 충돌·성능 등 진단 정보.
   일기(사진·글·표정 기록), 얼굴·생년월일 정보와 날씨 지역은 AdMob에 넘기지 않습니다.
 </p>
 <ul>
@@ -163,8 +168,9 @@
 
 <h2>4. 데이터 보관 및 삭제</h2>
 <p>
-  본 앱이 저장하는 데이터는 사용자의 기기에만 있습니다(기기 백업에 들어가는 일기장은 2-2항). 일기는 「…」 메뉴의 [이 일기 지우기]로 하나씩 지울 수 있고,
-  앱 설정 → 데이터에서 프로필 또는 모든 로컬 데이터(일기·사진·열지 못해 옮겨 둔 일기장·오늘 안내 기록·먼저 건네기 기록·날씨 지역 포함)를 지울 수 있습니다.
+  본 앱이 저장하는 데이터는 사용자의 기기에 있습니다(기기 백업에 들어가는 일기장은 2-2항). 일기는 「…」 메뉴의 [이 일기 지우기]로 하나씩 지울 수 있고,
+  앱 설정 → 데이터에서 프로필 또는 모든 로컬 데이터(일기·사진·열지 못해 옮겨 둔 일기장·오늘 안내 기록·먼저 건네기 기록·함께 보기와 주제 읽기 열림 기록·날씨 지역 포함)를 지울 수 있습니다.
+  먼저 건네기 기록과 함께 보기·주제 읽기 열림 기록은 기기 백업에 들어갈 수 있고, 앱에서 지워도 이미 만든 백업에는 남습니다. 사주 프로필은 백업에서 빠지므로, 백업을 되돌린 뒤 사주 화면을 열면 프로필이 없는 함께 보기·사주 주제 열림 기록은 지웁니다. 관상 주제 열림 기록은 모든 로컬 데이터를 지울 때 지웁니다.
   앱을 삭제하면 기기에 저장된 데이터도 함께 삭제됩니다. 이전 버전(피냐루 디카)의 테스트 빌드에서 찍은 사진이 기기에 남아 있으면 [모든 로컬 데이터 지우기] 때 함께 지웁니다.
 </p>
 
@@ -181,8 +187,8 @@
 <p>
   Finyaru Today (PhotoView, formerly Finyaru Cam) is a diary you keep with one photo of your own face a day. It has no accounts and runs no servers.
   The app does not send diary photos, face data or birth data to the developer or to advertisers (Google AdMob) and never uses them for ads. Your diary is included in device backups you turn on (iCloud or a computer), and cards or invite links you choose to save or send carry only what is listed below. The diary screens show no ads.
-  The app is free with ads from Google AdMob on the face reading, saju and combined result screens; the AdMob SDK may process device identifiers
-  (the IDFA only if you allow tracking), approximate location derived from your IP address, ad interactions and diagnostics.
+  The app is free with ads from Google AdMob on the face reading, saju, combined and topic reading screens; to serve, measure and analyze ads, prevent fraud and fix errors, the AdMob SDK may process device identifiers
+  (the IDFA only if you allow tracking), approximate location derived from your IP address, ad interactions, app interactions such as launches and taps, and diagnostics.
   Tracking permission (App Tracking Transparency) is requested with the iOS system prompt when you first open the app, before any ad loads; every feature works without allowing it.
   In the EEA, UK, Switzerland and other regions that require it, consent is collected through Google's User Messaging Platform before ads load,
   and can be changed at any time in Settings → "Ad privacy choices".
@@ -205,7 +211,7 @@
   <strong>Finyaru's suggestions.</strong> To pick the one-line suggestion on the diary home, the app keeps only on your device: the kind of suggestion shown each day and when (with the weather type for weather suggestions),
   the situation it was picked for (weekday or weekend, time of day, a rough band of how many of this week's expression stamps were smiles, and how many days in a row you wrote),
   how often each kind was followed by a page or not, the kinds you turned off with "No more like this", and the day you opened Week in Review this week.
-  It is never sent anywhere. You can turn suggestions off in Settings, and "Delete all local data" removes this record.
+  It is not sent to the developer or advertisers, though it can be included in your device backups. You can turn suggestions off in Settings, and "Delete all local data" removes this record.
 </p>
 <p>
   <strong>Face reading.</strong> Face reading measures the positions and proportions of the eyes, brows, nose, mouth and jawline of one face you choose
@@ -227,10 +233,13 @@
   to read the notice and agree first.
 </p>
 <p>
-  <strong>Today screen.</strong> Your birth data, the cards shown in the last 7 days, and the days you tapped "I tried it" and on which suggestion are stored only on your device.
+  <strong>Today screen.</strong> Your saju profile (nickname, gender if you chose one, birth date and time with calendar type, birthplace name, coordinates and time zone, profile identifier), the cards shown in the last 7 days, and the days you tapped "I tried it" and on which suggestion are stored only on your device.
   If you pick a weather city, only that city's coordinates rounded to one decimal place are sent to Apple WeatherKit when the app asks for the weather (for the Today scene, the diary weather stamp and weather suggestions), and Apple's weather attribution (logo and link) is downloaded from Apple; no diary, face or birth data goes with these requests;
   your device location is never used.
   Operator: hexisteme (independent developer). Contact: hexisteme@gmail.com
+</p>
+<p>
+  <strong>Unlocked readings.</strong> When you choose the optional rewarded ad and the combined reading or a topic reading (love, relationships, work, money) opens, including when the ad could not be loaded, the app keeps a record so you don't have to watch that ad again. The record is the time it first opened plus the profile's identifier for the combined reading, the profile's identifier and the topic for a saju topic, or the topic for a face topic. It holds no face, birth or reading data. It is stored in the app's settings on your device and is not sent to the developer or advertisers, but it can be included in your device backups and stays in backups you already made. Saju profiles are not backed up, so after you restore a backup, opening the saju screen removes combined and saju topic records whose profile no longer exists. Deleting a profile removes that profile's records, and "Delete all local data" removes all of them, including face topics.
 </p>
 
 <p>
@@ -243,7 +252,7 @@
 <p>
   「今日のフィニャル」(PhotoView、旧名フィニャルカメラ)は、1日1枚、自分の顔の写真で書く日記アプリです。アカウント登録がなく、自前のサーバーも運営していません。
   アプリは日記の写真・顔の情報・生年月日を開発者や広告会社(Google AdMob)に送らず、広告にも使いません。日記帳はオンにした端末のバックアップ(iCloud・パソコン)に一緒に入り、自分で保存・送信するカードや招待リンクには下に書いた値だけが入ります。日記の画面には広告がありません。
-  本アプリは人相・四柱推命・あわせて見る結果画面の Google AdMob 広告で無料提供しており、AdMob SDK は端末識別子(IDFA はトラッキングを許可した場合のみ)、IP アドレスから推定したおおよその位置、広告の操作、診断情報を処理することがあります。
+  本アプリは人相・四柱推命・あわせて見る・テーマ別の読みの画面の Google AdMob 広告で無料提供しており、広告の配信・測定・分析、不正利用の防止、不具合の改善のために、AdMob SDK は端末識別子(IDFA はトラッキングを許可した場合のみ)、IP アドレスから推定したおおよその位置、広告の操作、アプリの起動やタップなどの操作、診断情報を処理することがあります。
   トラッキングの許可(App Tracking Transparency)は、アプリを初めて開いたとき、広告を読み込む前にiOSの確認画面で確認します。許可しなくてもすべての機能を使えます。
   EEA・英国・スイスなど同意が必要な地域では、広告を読み込む前に Google の同意管理(UMP)で同意をいただき、設定の「広告のプライバシー設定」からいつでも変更できます。
 </p>
@@ -256,7 +265,7 @@
 </p>
 <p>
   <strong>フィニャルからのひとこと。</strong>日記ホームでフィニャルから話しかける一言を選ぶために、端末の中だけに次を保存します: その日にかけた言葉の種類と時刻(天気に合わせた言葉ならその日の天気の種類)、選んだときの状況(平日・週末、時間帯、今週の表情スタンプのうち笑顔のスタンプのおおよその区分、続けて書いた日数)、言葉の種類ごとにそのあと日記を書いた回数と書かなかった回数、「この言葉はもう表示しない」を押した種類、今週「今週のふりかえり」を開いた日。
-  どこにも送りません。設定でオフにでき、「ローカルデータをすべて削除」でこの記録も消えます。
+  開発者や広告会社には送りませんが、端末のバックアップに入ることがあります。設定でオフにでき、「ローカルデータをすべて削除」でこの記録も消えます。
 </p>
 <p>
   <strong>人相。</strong>人相を見るときは、選んだ顔ひとつの目・眉・鼻・口・輪郭の位置と比率を測ります(Apple Vision)。測るのは同意画面で「同意して分析する」または「同意してカメラをオン」を押したあとだけで、同意はその1回にだけ使い、日記の写真で見るときも毎回確認します。測った値と読みは表示中のアプリのメモリにだけ置き、画面を閉じる、別の写真を選ぶ、アプリが終了すると破棄します。結果と一緒に表示する顔の形のタイプも、その画面で表示するだけで保存しません。共有・保存するカードには、カードの種類、タイトル、読みの文章、該当する出典・注意書き、カード下の月日とアプリ名の行だけが入ります。「人相と四柱推命をあわせて見る」のカードのタイトルには、選んだ四柱推命のプロフィールの日干(生まれた日の天干、例: 乙(きのと))と、その写真から読んだ顔の特徴ひとつ(例: 広めの小鼻)が入ることがあります。
@@ -270,9 +279,12 @@
   ほかの人の顔は、本人が案内を読んで同意したときだけ入れてください。14歳未満(お住まいの国がより高い年齢を定めている場合はその年齢未満)の場合は、保護者が案内を読んで同意してから使ってください。
 </p>
 <p>
-  <strong>「今日」の画面。</strong>生年月日、直近7日に表示したカード、「やってみました」を押した日とその提案は端末の中だけに保存します。
+  <strong>「今日」の画面。</strong>四柱推命のプロフィール(ニックネーム、選んだ場合は性別、生年月日と出生時刻・暦の種類、出生地の名前・座標・タイムゾーン、プロフィールの識別番号)、直近7日に表示したカード、「やってみました」を押した日とその提案は端末の中だけに保存します。
   天気の地域を選んだ場合だけ、その都市の座標を小数第1位までに丸めて、天気を問い合わせるとき(「今日」の場面、日記の天気スタンプ、天気に合わせたひとこと)に Apple WeatherKit に送り、Apple の天気の出典表示(ロゴとリンク)も Apple から取得します。これらの通信に日記・顔・誕生日の情報は含まれません。端末の現在地は使いません。
   運営者: hexisteme(個人開発者) お問い合わせ: hexisteme@gmail.com
+</p>
+<p>
+  <strong>開いた読みの記録。</strong>任意のリワード広告を選んで「あわせて見る」やテーマ別の読み(恋愛・人間関係・仕事・お金のテーマ)が開くと、広告を読み込めずに開いた場合も含めて、同じ広告をまた見なくてすむように記録を残します。記録するのは初めて開いた日時と、「あわせて見る」はプロフィールの識別番号、四柱推命のテーマはプロフィールの識別番号とテーマ、人相のテーマはテーマで、顔・生年月日・読みの値は含みません。端末のアプリ設定に保存し、開発者や広告会社には送りません。端末のバックアップに入ることがあり、アプリで消しても作成済みのバックアップには残ります。四柱推命のプロフィールはバックアップに入らないため、バックアップを復元したあと四柱推命の画面を開くと、プロフィールのない「あわせて見る」と四柱推命のテーマの記録を消します。プロフィールを消すとそのプロフィールの記録が、「ローカルデータをすべて削除」で人相のテーマも含めてすべての記録が消えます。
 </p>
 <p>
   <strong>今日のスコアと招待リンク。</strong>今日のスコア・その根拠・相性のよい干支は、入力した生年月日から端末の中で計算します。今日の運勢カードに入るのはスコア・見出し・ラッキーアイテム(色・数字・方角・時間)・「楽しみで見る」注記・日付(月・日)・アプリ名の行だけ、相性カードに入るのは相性スコア・文章と根拠・注記・作った日の月・日・アプリ名の行だけで、生年月日・出生時刻・四柱の文字・写真・顔の情報は入りません。どの共有カードも下のアプリ名の行に「App Storeで検索」が入ります。「共有する」で送るときは、送り先のアプリが文章も受け取れる場合、カードの画像と一緒にアプリ紹介の一行(「今日のフィニャル · セルフィー日記アプリ」)とApp Storeのリンクが送られます。リンクに入るのは開発者アカウントとメディアの種類を示す固定の値と、カードの種類を示すキャンペーン表示(例: share_today)だけで、名前・生年月日・四柱推命・読み・顔の情報は入りません。招待の案内ページのApp Storeボタンのリンクにも、同じ固定の値とキャンペーン表示 invite_match だけが入ります。
