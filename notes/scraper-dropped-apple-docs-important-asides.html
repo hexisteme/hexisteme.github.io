@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-7043920969859832">
+<title>My Scraper Dropped Every Important Box From an Apple Docs Page and Reported Success — hexisteme notes</title>
+<meta name="description" content="A main-content scrape of an Apple documentation page lost all three of its Note and Important boxes. They are aside elements, which the scraper&#x27;s main-content filter lists for removal. Here is the comparison, the rule in the source, and a short check.">
+<link rel="canonical" href="https://hexisteme.github.io/notes/scraper-dropped-apple-docs-important-asides.html">
+<meta name="robots" content="max-image-preview:large">
+<meta name="author" content="hexisteme">
+<meta property="og:type" content="article">
+<meta property="og:title" content="My Scraper Dropped Every Important Box From an Apple Docs Page and Reported Success">
+<meta property="og:description" content="A main-content scrape of an Apple documentation page lost all three of its Note and Important boxes. They are aside elements, which the scraper&#x27;s main-content filter lists for removal. Here is the comparison, the rule in the source, and a short check.">
+<meta property="og:url" content="https://hexisteme.github.io/notes/scraper-dropped-apple-docs-important-asides.html">
+<meta property="og:site_name" content="hexisteme notes">
+<meta property="og:image" content="https://hexisteme.github.io/notes/og/scraper-dropped-apple-docs-important-asides.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:published_time" content="2026-12-22">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="My Scraper Dropped Every Important Box From an Apple Docs Page and Reported Success">
+<meta name="twitter:description" content="A main-content scrape of an Apple documentation page lost all three of its Note and Important boxes. They are aside elements, which the scraper&#x27;s main-content filter lists for removal. Here is the comparison, the rule in the source, and a short check.">
+<meta name="twitter:image" content="https://hexisteme.github.io/notes/og/scraper-dropped-apple-docs-important-asides.png">
+<style>
+body{font:16px/1.75 -apple-system,system-ui,sans-serif;max-width:780px;margin:0 auto;padding:28px 24px;color:#1a1a1a}
+a{color:#0969da}h1{font-size:26px;line-height:1.3;margin-bottom:6px}h2{font-size:19px;margin-top:36px;border-bottom:1px solid #e8e8e8;padding-bottom:5px}h3{font-size:16px;margin-top:24px}
+code{background:#f6f8fa;border-radius:4px;padding:1px 6px;font-size:13.5px;font-family:ui-monospace,monospace}
+pre{background:#f6f8fa;border-radius:8px;padding:16px;overflow-x:auto;font-size:13.5px;font-family:ui-monospace,monospace;line-height:1.5}
+table{border-collapse:collapse;width:100%;margin:14px 0}th,td{border:1px solid #e0e0e0;padding:8px 12px;text-align:left}th{background:#f6f8fa;font-weight:600}
+.note{background:#f0f7ff;border-left:3px solid #0969da;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
+.warn{background:#fff8e1;border-left:3px solid #f0a500;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
+.meta{font-size:13px;color:#666}.foot{font-size:13px;color:#666;border-top:1px solid #e8e8e8;margin-top:40px;padding-top:14px}
+.cta{font-size:14px;color:#444;border-top:1px solid #e8e8e8;margin-top:32px;padding-top:16px}
+.aside{font-size:14px;color:#444;margin-top:16px}.offer{font-size:14px;color:#444;border-top:1px solid #e8e8e8;margin-top:16px;padding-top:16px}.table-scroll{overflow-x:auto;margin:14px 0}.table-scroll>table{margin:0}.table-scroll:focus-visible{outline:2px solid #0969da;outline-offset:2px}body{overflow-wrap:break-word}</style>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "My Scraper Dropped Every Important Box From an Apple Docs Page and Reported Success", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "inLanguage": "en", "author": {"@type": "Person", "name": "hexisteme", "url": "https://hexisteme.github.io/"}, "about": "How a main-content web scrape silently loses callout boxes in Apple documentation, and how to check for it.", "image": "https://hexisteme.github.io/notes/og/scraper-dropped-apple-docs-important-asides.png", "publisher": {"@type": "Organization", "name": "hexisteme", "url": "https://hexisteme.github.io/"}}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why are Note and Important boxes missing from my scrape of Apple's documentation?", "acceptedAnswer": {"@type": "Answer", "text": "Apple's page uses the aside element for them. Firecrawl's onlyMainContent option is on by default, and its exclusion list includes aside next to header, footer and nav. With the option off, all three boxes on my test page came back."}}, {"@type": "Question", "name": "How can I check whether a scrape lost callout boxes?", "acceptedAnswer": {"@type": "Answer", "text": "Compare the text of the warnings on the page with your markdown. Counting the aside tags in the raw HTML tells you quickly whether there is anything to look for. For Apple's documentation, the JSON version of the page lists each box as a node of type aside."}}, {"@type": "Question", "name": "Should I always turn main-content filtering off?", "acceptedAnswer": {"@type": "Answer", "text": "It has a cost. On my test page the unfiltered markdown was about 2.3 times as long. Turning the filter off can bring missing boxes back. Before you say that something isn't on the page, check the page itself or its underlying data."}}]}
+</script>
+<script data-goatcounter="https://hexisteme.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<h1>My Scraper Dropped Every Important Box From an Apple Docs Page and Reported Success</h1>
+<p class="meta"><a href="../">← hexisteme</a> · <a href="./">notes</a> · 2026-12-22</p>
+<div class="note">A main-content scrape of an Apple documentation page returned status 200 and none of the page's three Note and Important boxes. Apple marks them up as <code>&lt;aside&gt;</code>, an element the scraper's main-content filter lists for removal. With the filter off, all three came back.</div>
+
+<p>In November I was about to publish a sentence saying Apple's API documentation didn't mention a certain rule about a first in-app purchase. I'd scraped the page and read the markdown, and the rule wasn't in it.</p>
+
+<p>It was on the page, in a box labelled "Important". My scraper had removed the box.</p>
+
+<p>A reviewer caught it by describing what the box said. I scraped the page again with <code>maxAge: 0</code>, which skips the cache, and still didn't see it, so I only softened my wording. The reviewer objected a second time. Then I opened the page's raw data and found it.</p>
+
+<p>The rule itself is in <a href="https://hexisteme.github.io/notes/first-in-app-purchase-app-store-connect.html">that earlier note</a>. This one is about the scrape.</p>
+
+<h2 id="same-page-four-ways">Same page, four ways</h2>
+
+<p>On December 22 I fetched the page again: <a href="https://developer.apple.com/documentation/appstoreconnectapi/managing-in-app-purchases">Managing In-App Purchases</a>. It has three boxes, one Note and two Important. I used Firecrawl with <code>maxAge: 0</code>, first with its default main-content filter and then with the filter turned off, and compared both with the HTML and with the JSON version of the page that Apple's site serves.</p>
+
+<div class="table-scroll" role="region" aria-label="Table 1: Same page, four ways" tabindex="0">
+<table>
+<thead><tr><th>Source</th><th>Size</th><th>Boxes found, out of 3</th></tr></thead>
+<tbody>
+<tr><td>Firecrawl markdown, <code>onlyMainContent: true</code> (default)</td><td>29,096 characters</td><td>0</td></tr>
+<tr><td>Firecrawl markdown, <code>onlyMainContent: false</code></td><td>66,112 characters</td><td>3</td></tr>
+<tr><td>Firecrawl raw HTML</td><td>670,191 characters</td><td>3</td></tr>
+<tr><td>Apple's page data (JSON)</td><td>68,896 bytes</td><td>3</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>The filtered scrape returned status 200 with no warning. The text after the lost box was still there, explaining how to submit a <em>subsequent</em> purchase. The box saying that a first one goes through a different route was gone. What was left read smoothly, and someone submitting their first product could have taken it for the procedure they needed.</p>
+
+<p>The other two boxes matter as well. One says which product types a sharing field can be edited for. The other warns that a price increase can't be undone once it takes effect.</p>
+
+<h2 id="why-the-boxes-disappeared">Why the boxes disappeared</h2>
+
+<p>Firecrawl's <code>onlyMainContent</code> option is on by default. Its documentation says it strips boilerplate such as navigation and footers. The code is public, so I looked. In <code>html.rs</code>, a list named <code>EXCLUDE_NON_MAIN_TAGS</code> holds 50 selectors that can be removed. The ones you'd expect are there: <code>header</code>, <code>footer</code>, <code>nav</code>. So is <code>aside</code>.</p>
+
+<p>That's a reasonable guess about the web in general. An <code>&lt;aside&gt;</code> is often a sidebar. Apple's documentation uses the same element for its Note and Important boxes, so a rule meant for sidebars can take out the warnings.</p>
+
+<p>HTML describes <code>&lt;aside&gt;</code> as content only loosely related to what's around it, so I wouldn't call either side broken. Apple uses it for a callout and the scraper treats it as furniture. The text falls between the two.</p>
+
+<p>The code has exceptions, too. It keeps a listed element that sits inside certain known content containers, or that contains one of 14 protected selectors. I didn't trace how they applied to Apple's page. What I can say is that the boxes were gone with the filter on and came back with it off.</p>
+
+<h2 id="checking-a-page-before-relying-on-it">Checking a page before relying on it</h2>
+
+<p>For Apple's documentation, the page data is available as JSON. Put <code>/tutorials/data</code> in front of <code>/documentation/</code> in the address and <code>.json</code> at the end. I haven't seen Apple document this as a public interface, so treat it as something that could change.</p>
+
+<p>This prints the label of every box in the main sections of a page:</p>
+
+<pre><code>import json, sys, urllib.request
+
+def nodes(obj):
+    if isinstance(obj, dict):
+        if obj.get(&quot;type&quot;) == &quot;aside&quot;:
+            yield obj
+        for value in obj.values():
+            yield from nodes(value)
+    elif isinstance(obj, list):
+        for value in obj:
+            yield from nodes(value)
+
+path = sys.argv[1]  # e.g. appstoreconnectapi/managing-in-app-purchases
+url = f&quot;https://developer.apple.com/tutorials/data/documentation/{path}.json&quot;
+with urllib.request.urlopen(url) as response:
+    doc = json.load(response)
+for box in nodes(doc[&quot;primaryContentSections&quot;]):
+    print(box.get(&quot;name&quot;) or box.get(&quot;style&quot;) or &quot;(no label)&quot;)</code></pre>
+
+<p>For this page it prints <code>Note</code>, <code>Important</code>, <code>Important</code>. If a scrape of the same page has no boxes with those labels, it isn't the whole page. Matching labels are a start, but compare the text of the warnings as well.</p>
+
+<p>On other sites, count the <code>&lt;aside</code> tags in the raw HTML. If there are some and the page is documentation, scrape it again with main-content filtering off. That has a cost. Here the unfiltered markdown was about 2.3 times as long, since it also brings back menus and the footer.</p>
+
+<h2 id="it-isn-t-in-the-docs-needs-a-different-check">"It isn't in the docs" needs a different check</h2>
+
+<p>Many uses of a scrape survive this kind of loss. If I'm looking for a parameter name and I find it, the missing boxes may not matter.</p>
+
+<p>Claims of absence are different. "The docs don't mention X" depends on every part of the page having arrived, and a filtered scrape can't promise that. A language model reading the scrape has the same problem. All it has is the text it was given, and nothing in that text says a box was removed.</p>
+
+<p>So the two cases need different checks. To find something, a filtered scrape is usually fine. Before saying that something isn't there, read the raw source, or the page itself.</p>
+
+<p>My second scrape in November is the part I'd most like to avoid repeating. I'd been told the text existed, ran the same tool, and got the same answer. Skipping the cache only ruled out an old copy. I needed a different route to the page, and I'd used the same one twice.</p>
+
+<h2 id="limits">Limits</h2>
+
+<p>This is one page and one scraper. I didn't test other extraction tools. Any of them that treats <code>&lt;aside&gt;</code> as page furniture could lose the same boxes, so it's worth one check on a page where you know a box exists. The filter list is what I read in the public repository on December 22, and it may change.</p>
+
+<h2>FAQ</h2>
+<h3>Why are Note and Important boxes missing from my scrape of Apple&#x27;s documentation?</h3>
+<p>Apple's page uses the aside element for them. Firecrawl's onlyMainContent option is on by default, and its exclusion list includes aside next to header, footer and nav. With the option off, all three boxes on my test page came back.</p>
+<h3>How can I check whether a scrape lost callout boxes?</h3>
+<p>Compare the text of the warnings on the page with your markdown. Counting the aside tags in the raw HTML tells you quickly whether there is anything to look for. For Apple's documentation, the JSON version of the page lists each box as a node of type aside.</p>
+<h3>Should I always turn main-content filtering off?</h3>
+<p>It has a cost. On my test page the unfiltered markdown was about 2.3 times as long. Turning the filter off can bring missing boxes back. Before you say that something isn't on the page, check the page itself or its underlying data.</p>
+
+<h2>Related notes</h2>
+<ul>
+<li><a href="./first-in-app-purchase-app-store-connect.html">Your First In-App Purchase Has to Ride With an App Version in App Store Connect</a></li>
+<li><a href="./scrape-by-reading-your-open-browser-tab.html">When a Site Blocks Your Scraper, Read the Browser Tab You Already Have Open</a></li>
+<li><a href="./your-skill-md-was-valid-codex-ran-out-of-file-descriptors.html">Your SKILL.md Was Valid. Codex Ran Out of File Descriptors</a></li>
+</ul>
+
+<div class="cta"><strong>Fixed your problem?</strong> Good — that's the whole point of this page. Every note on this site is free to read. I write one of these up whenever I hit a failure worth recording: agent-fleet operations, harness bugs, and the measurement that proved the fix. <strong><a href="https://hexisteme.beehiiv.com/?modal=signup&amp;utm_campaign=notes-engineering&amp;utm_content=scraper-dropped-apple-docs-important-asides">The email list for these notes</a></strong> — no issue has gone out yet, so you would be on it before the first one.</div>
+
+<div class="foot"><a href="../">← hexisteme</a> · <a href="./">notes</a> · <a href="/about/">about</a> · <a href="/editorial-policy/">editorial policy</a> · <a href="/privacy-policy/">privacy</a> · <a href="/contact/">contact</a> · CC-BY 4.0</div>
+</body>
+</html>
