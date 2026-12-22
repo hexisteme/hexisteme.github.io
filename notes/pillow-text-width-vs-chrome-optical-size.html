@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-7043920969859832">
+<title>Pillow Said 981 Pixels, Chrome Said 927.5: Optical Size and Rounding in a Variable Font — hexisteme notes</title>
+<meta name="description" content="Measuring a line of Inter with Pillow gave a different width from the one Chrome reported. Matching the font&#x27;s optical size axis and measuring at 64 times the size, which avoids whole-pixel letter widths, brings the two within about 0.15 percent.">
+<link rel="canonical" href="https://hexisteme.github.io/notes/pillow-text-width-vs-chrome-optical-size.html">
+<meta name="robots" content="max-image-preview:large">
+<meta name="author" content="hexisteme">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Pillow Said 981 Pixels, Chrome Said 927.5: Optical Size and Rounding in a Variable Font">
+<meta property="og:description" content="Measuring a line of Inter with Pillow gave a different width from the one Chrome reported. Matching the font&#x27;s optical size axis and measuring at 64 times the size, which avoids whole-pixel letter widths, brings the two within about 0.15 percent.">
+<meta property="og:url" content="https://hexisteme.github.io/notes/pillow-text-width-vs-chrome-optical-size.html">
+<meta property="og:site_name" content="hexisteme notes">
+<meta property="og:image" content="https://hexisteme.github.io/notes/og/pillow-text-width-vs-chrome-optical-size.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:published_time" content="2026-12-22">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Pillow Said 981 Pixels, Chrome Said 927.5: Optical Size and Rounding in a Variable Font">
+<meta name="twitter:description" content="Measuring a line of Inter with Pillow gave a different width from the one Chrome reported. Matching the font&#x27;s optical size axis and measuring at 64 times the size, which avoids whole-pixel letter widths, brings the two within about 0.15 percent.">
+<meta name="twitter:image" content="https://hexisteme.github.io/notes/og/pillow-text-width-vs-chrome-optical-size.png">
+<style>
+body{font:16px/1.75 -apple-system,system-ui,sans-serif;max-width:780px;margin:0 auto;padding:28px 24px;color:#1a1a1a}
+a{color:#0969da}h1{font-size:26px;line-height:1.3;margin-bottom:6px}h2{font-size:19px;margin-top:36px;border-bottom:1px solid #e8e8e8;padding-bottom:5px}h3{font-size:16px;margin-top:24px}
+code{background:#f6f8fa;border-radius:4px;padding:1px 6px;font-size:13.5px;font-family:ui-monospace,monospace}
+pre{background:#f6f8fa;border-radius:8px;padding:16px;overflow-x:auto;font-size:13.5px;font-family:ui-monospace,monospace;line-height:1.5}
+table{border-collapse:collapse;width:100%;margin:14px 0}th,td{border:1px solid #e0e0e0;padding:8px 12px;text-align:left}th{background:#f6f8fa;font-weight:600}
+.note{background:#f0f7ff;border-left:3px solid #0969da;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
+.warn{background:#fff8e1;border-left:3px solid #f0a500;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
+.meta{font-size:13px;color:#666}.foot{font-size:13px;color:#666;border-top:1px solid #e8e8e8;margin-top:40px;padding-top:14px}
+.cta{font-size:14px;color:#444;border-top:1px solid #e8e8e8;margin-top:32px;padding-top:16px}
+.aside{font-size:14px;color:#444;margin-top:16px}.offer{font-size:14px;color:#444;border-top:1px solid #e8e8e8;margin-top:16px;padding-top:16px}.table-scroll{overflow-x:auto;margin:14px 0}.table-scroll>table{margin:0}.table-scroll:focus-visible{outline:2px solid #0969da;outline-offset:2px}body{overflow-wrap:break-word}</style>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Pillow Said 981 Pixels, Chrome Said 927.5: Optical Size and Rounding in a Variable Font", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "inLanguage": "en", "author": {"@type": "Person", "name": "hexisteme", "url": "https://hexisteme.github.io/"}, "about": "Matching Pillow text width to Chrome for a variable font with an optical size axis.", "image": "https://hexisteme.github.io/notes/og/pillow-text-width-vs-chrome-optical-size.png", "publisher": {"@type": "Organization", "name": "hexisteme", "url": "https://hexisteme.github.io/"}}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why is Pillow's text width different from the browser's?", "acceptedAnswer": {"@type": "Answer", "text": "In my test Pillow left the variable font's optical size axis at its default, while Chrome sets it from the font size. Pillow's basic layout engine also returned a whole-pixel width for every character I measured. Correcting for both brought the two within about 0.15%."}}, {"@type": "Question", "name": "How do I measure text in Pillow so that it matches Chrome?", "acceptedAnswer": {"@type": "Answer", "text": "Set the optical size axis to the CSS font size, limited to the range the font supports, open the font at 64 times that size, and divide the result by 64. That came within about 0.15% of Chrome at all seven sizes I tested, with one font and Pillow's basic layout engine."}}, {"@type": "Question", "name": "How can I tell that overflow: hidden has cut off text?", "acceptedAnswer": {"@type": "Answer", "text": "For a single-line box with overflow: hidden, compare scrollWidth with clientWidth. In my test a 600 px inline-block box reported 600 for both its bounding rectangle and its clientWidth, while scrollWidth was 927."}}]}
+</script>
+<script data-goatcounter="https://hexisteme.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<h1>Pillow Said 981 Pixels, Chrome Said 927.5: Optical Size and Rounding in a Variable Font</h1>
+<p class="meta"><a href="../">← hexisteme</a> · <a href="./">notes</a> · 2026-12-22</p>
+<div class="note">Pillow measured a line of Inter at 981 px where Chrome reported 927.5. Pillow had left the font's optical size axis at its default, while Chrome follows the font size, and its basic layout engine returned whole-pixel widths for each letter. Matching the axis and measuring at 64 times the size brings the two within about 0.15%.</div>
+
+<p>My video tool draws map credits in Chrome and checks in Python whether each line will fit. On December 16 I found that check was off. For the standard credit line at 22 px, Python said 851 px. The line was really 816 px wide.</p>
+
+<p>I fixed that one case, and on December 22 I ran a proper comparison with a test line. Two changes brought Python close to Chrome: matching the font's optical size, and measuring at a much larger scale. How much each one matters depends on the size.</p>
+
+<h2 id="the-measurement">The measurement</h2>
+
+<p>The test line has 87 characters, set in Inter, the variable font, at weight 500. Pillow measured it with <code>getlength</code>, and Chrome reported the width of a <code>&lt;span&gt;</code> with the same font file, size and weight.</p>
+
+<div class="table-scroll" role="region" aria-label="Table 1: The measurement" tabindex="0">
+<table>
+<thead><tr><th>CSS size</th><th>Pillow, as I had it</th><th>Chrome</th></tr></thead>
+<tbody>
+<tr><td>12 px</td><td>538.0</td><td>523.0</td></tr>
+<tr><td>14 px</td><td>638.0</td><td>610.2</td></tr>
+<tr><td>18 px</td><td>778.0</td><td>771.7</td></tr>
+<tr><td>22 px</td><td>981.0</td><td>927.5</td></tr>
+<tr><td>28 px</td><td>1212.0</td><td>1150.5</td></tr>
+<tr><td>32 px</td><td>1395.0</td><td>1292.0</td></tr>
+<tr><td>48 px</td><td>2078.0</td><td>1938.0</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>At 22 px that's 5.8% too wide. At 48 px it's 7.2%. The error doesn't grow evenly, which hinted that more than one thing was going on.</p>
+
+<h2 id="the-optical-size-axis">The optical size axis</h2>
+
+<p>Inter's variable font has two axes. Weight is the one I'd set. The other is optical size, <code>opsz</code>, which runs from 14 to 32 and changes the design with the size of the text. In this font the larger designs set the same line narrower.</p>
+
+<p>CSS turns this on by default. <code>font-optical-sizing</code> starts as <code>auto</code>, so for a font with an <code>opsz</code> axis Chrome picks a value from the font size. Pillow left that axis at its default of 14, so I was measuring the small-text design at every size.</p>
+
+<p>Chrome can confirm this. With <code>font-optical-sizing: none</code>, it reports 958.9 px for the same 22 px line instead of 927.5.</p>
+
+<h2 id="whole-pixels">Whole pixels</h2>
+
+<p>Setting <code>opsz</code> to the font size fixed 22 px almost perfectly: 928.0 against 927.5. I could have stopped there, and it would have been luck. At 28 px the same fix gave 1173.0 against 1150.5, still 2% too wide.</p>
+
+<p>At 14 px the axis can't be to blame, because 14 is its default. The gap there was 27.8 px anyway.</p>
+
+<p>The clue is that every Pillow width in the table ends in <code>.0</code>. The <a href="https://pillow.readthedocs.io/en/stable/reference/ImageFont.html">Pillow documentation</a> says <code>getlength</code> has a precision of 1/64 pixel, and adds that the result is a whole number with the basic layout engine. That's the engine I have.</p>
+
+<p>I measured the characters one at a time at 22 px, with <code>opsz</code> left at 14, and each width was a whole number too. This is the advance, the space a letter takes up on the line. For "a" it was 13 px, where measuring at 64 times the size gives 12.5. "t" was 8 instead of 7.48. "i" went the other way, 5 instead of 5.53, so this isn't plain rounding to the nearest pixel. I didn't work out which step decides. Over 87 characters, the differences add up.</p>
+
+<p>The way around it is to measure at a much larger size and divide. At 64 times the size, a whole pixel is a tiny part of a letter.</p>
+
+<h2 id="both-changes-separately-and-together">Both changes, separately and together</h2>
+
+<div class="table-scroll" role="region" aria-label="Table 2: Both changes, separately and together" tabindex="0">
+<table>
+<thead><tr><th>CSS size</th><th>Neither</th><th>Only <code>opsz</code></th><th>Only 64×</th><th>Both</th><th>Chrome</th></tr></thead>
+<tbody>
+<tr><td>14 px</td><td>638.0</td><td>638.0</td><td>610.9</td><td>610.9</td><td>610.2</td></tr>
+<tr><td>18 px</td><td>778.0</td><td>776.0</td><td>785.4</td><td>772.6</td><td>771.7</td></tr>
+<tr><td>22 px</td><td>981.0</td><td>928.0</td><td>959.8</td><td>928.7</td><td>927.5</td></tr>
+<tr><td>28 px</td><td>1212.0</td><td>1173.0</td><td>1221.7</td><td>1151.7</td><td>1150.5</td></tr>
+<tr><td>48 px</td><td>2078.0</td><td>1948.0</td><td>2094.2</td><td>1940.8</td><td>1938.0</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>With both, all seven sizes I tested are within about 0.15% of Chrome. The 18 px row shows why one fix at a time is misleading. There the two errors partly cancel, so the untouched measurement was closer to Chrome than the one with only the 64× fix.</p>
+
+<p>The two effects also aren't independent. At 22 px, setting <code>opsz</code> takes 53 px off the plain measurement and about 31 px off the 64× one. My fix on December 16 only set <code>opsz</code>. At 22 px, the size my credits use, that happens to land close.</p>
+
+<p>This is the function:</p>
+
+<pre><code>from PIL import ImageFont
+
+def css_width(path, text, px, weight, scale=64):
+    font = ImageFont.truetype(path, px * scale)
+    values = []
+    for axis in font.get_variation_axes():
+        name = axis[&quot;name&quot;]
+        name = (name.decode() if isinstance(name, bytes) else name).lower()
+        if name == &quot;weight&quot;:
+            values.append(weight)
+        elif name == &quot;optical size&quot;:
+            values.append(min(max(px, axis[&quot;minimum&quot;]), axis[&quot;maximum&quot;]))
+        else:
+            values.append(axis[&quot;default&quot;])
+    font.set_variation_by_axes(values)
+    return font.getlength(text) / scale</code></pre>
+
+<p><code>opsz</code> gets the CSS size, not the enlarged one. If the axis followed the enlarged size, it would sit at its maximum of 32 and you'd be measuring the large-text design instead.</p>
+
+<h2 id="the-box-can-t-tell-you-the-text-was-cut">The box can't tell you the text was cut</h2>
+
+<p>The review on December 16 also turned up the opposite failure. A longer credit really was too wide, and <code>overflow: hidden</code> cut it off at "© OpenStre". My layout record said nothing had overflowed.</p>
+
+<p>The width of the box can't show this, because a box with a maximum width never gets wider than its maximum. I put the test line, at 22 px, in a 600 px <code>inline-block</code> box with <code>overflow: hidden</code> and <code>white-space: nowrap</code> to see which values can:</p>
+
+<div class="table-scroll" role="region" aria-label="Table 3: The box can&#x27;t tell you the text was cut" tabindex="0">
+<table>
+<thead><tr><th>Property</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td><code>getBoundingClientRect().width</code></td><td>600</td></tr>
+<tr><td><code>clientWidth</code></td><td>600</td></tr>
+<tr><td><code>scrollWidth</code></td><td>927</td></tr>
+</tbody>
+</table>
+</div>
+
+<p><code>scrollWidth</code> is the one to compare. In a single-line box like this, if it's larger than <code>clientWidth</code>, part of the text is hidden. Both are whole numbers, so a cut of less than a pixel can slip through.</p>
+
+<h2 id="which-one-i-d-use">Which one I'd use</h2>
+
+<p>If the text ends up in a browser, ask the browser. <code>scrollWidth</code> answers the question directly, with whatever the browser does to the font already included. For a check that has to run before anything is rendered, a function like this gives a close estimate.</p>
+
+<p>An <a href="https://hexisteme.github.io/notes/measuring-uppercase-when-render-draws-mixed-case.html">earlier note</a> of mine had a related bug: the check measured the text in capitals and the video drew it in mixed case. This time the text was right and the font settings weren't.</p>
+
+<p>I tested one font, one line of text and one browser: Pillow 12.2.0 with its basic layout engine, and Chrome 159, at a device scale of 1. This Pillow build doesn't include the Raqm layout engine. Where Raqm is installed, Pillow uses it by default, and I don't know how that one compares.</p>
+
+<h2>FAQ</h2>
+<h3>Why is Pillow&#x27;s text width different from the browser&#x27;s?</h3>
+<p>In my test Pillow left the variable font's optical size axis at its default, while Chrome sets it from the font size. Pillow's basic layout engine also returned a whole-pixel width for every character I measured. Correcting for both brought the two within about 0.15%.</p>
+<h3>How do I measure text in Pillow so that it matches Chrome?</h3>
+<p>Set the optical size axis to the CSS font size, limited to the range the font supports, open the font at 64 times that size, and divide the result by 64. That came within about 0.15% of Chrome at all seven sizes I tested, with one font and Pillow's basic layout engine.</p>
+<h3>How can I tell that overflow: hidden has cut off text?</h3>
+<p>For a single-line box with overflow: hidden, compare scrollWidth with clientWidth. In my test a 600 px inline-block box reported 600 for both its bounding rectangle and its clientWidth, while scrollWidth was 927.</p>
+
+<h2>Related notes</h2>
+<ul>
+<li><a href="./measuring-uppercase-when-render-draws-mixed-case.html">My Caption Width Guard Passed Every Test. It Was Measuring Text the Renderer Never Drew.</a></li>
+<li><a href="./your-tests-check-existence-not-visibility.html">The Assert Counted 100 Dots. The Screen Showed Two.</a></li>
+</ul>
+
+<div class="cta"><strong>Fixed your problem?</strong> Good — that's the whole point of this page. Every note on this site is free to read. I write one of these up whenever I hit a failure worth recording: agent-fleet operations, harness bugs, and the measurement that proved the fix. <strong><a href="https://hexisteme.beehiiv.com/?modal=signup&amp;utm_campaign=notes-engineering&amp;utm_content=pillow-text-width-vs-chrome-optical-size">The email list for these notes</a></strong> — no issue has gone out yet, so you would be on it before the first one.</div>
+
+<div class="foot"><a href="../">← hexisteme</a> · <a href="./">notes</a> · <a href="/about/">about</a> · <a href="/editorial-policy/">editorial policy</a> · <a href="/privacy-policy/">privacy</a> · <a href="/contact/">contact</a> · CC-BY 4.0</div>
+</body>
+</html>
