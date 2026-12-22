@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-7043920969859832">
+<title>launchd Exit Code 78: My Jobs Never Started Because Their Logs Were on an External Drive — hexisteme notes</title>
+<meta name="description" content="After I moved to a new Mac, 22 launchd jobs died with exit code 78 and wrote nothing, because macOS refused to open log files on an external drive. Test jobs show which log setups fail, which work, and what else produces the same code.">
+<link rel="canonical" href="https://hexisteme.github.io/notes/launchd-exit-78-log-path-external-drive.html">
+<meta name="robots" content="max-image-preview:large">
+<meta name="author" content="hexisteme">
+<meta property="og:type" content="article">
+<meta property="og:title" content="launchd Exit Code 78: My Jobs Never Started Because Their Logs Were on an External Drive">
+<meta property="og:description" content="After I moved to a new Mac, 22 launchd jobs died with exit code 78 and wrote nothing, because macOS refused to open log files on an external drive. Test jobs show which log setups fail, which work, and what else produces the same code.">
+<meta property="og:url" content="https://hexisteme.github.io/notes/launchd-exit-78-log-path-external-drive.html">
+<meta property="og:site_name" content="hexisteme notes">
+<meta property="og:image" content="https://hexisteme.github.io/notes/og/launchd-exit-78-log-path-external-drive.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:published_time" content="2026-12-22">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="launchd Exit Code 78: My Jobs Never Started Because Their Logs Were on an External Drive">
+<meta name="twitter:description" content="After I moved to a new Mac, 22 launchd jobs died with exit code 78 and wrote nothing, because macOS refused to open log files on an external drive. Test jobs show which log setups fail, which work, and what else produces the same code.">
+<meta name="twitter:image" content="https://hexisteme.github.io/notes/og/launchd-exit-78-log-path-external-drive.png">
+<style>
+body{font:16px/1.75 -apple-system,system-ui,sans-serif;max-width:780px;margin:0 auto;padding:28px 24px;color:#1a1a1a}
+a{color:#0969da}h1{font-size:26px;line-height:1.3;margin-bottom:6px}h2{font-size:19px;margin-top:36px;border-bottom:1px solid #e8e8e8;padding-bottom:5px}h3{font-size:16px;margin-top:24px}
+code{background:#f6f8fa;border-radius:4px;padding:1px 6px;font-size:13.5px;font-family:ui-monospace,monospace}
+pre{background:#f6f8fa;border-radius:8px;padding:16px;overflow-x:auto;font-size:13.5px;font-family:ui-monospace,monospace;line-height:1.5}
+table{border-collapse:collapse;width:100%;margin:14px 0}th,td{border:1px solid #e0e0e0;padding:8px 12px;text-align:left}th{background:#f6f8fa;font-weight:600}
+.note{background:#f0f7ff;border-left:3px solid #0969da;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
+.warn{background:#fff8e1;border-left:3px solid #f0a500;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
+.meta{font-size:13px;color:#666}.foot{font-size:13px;color:#666;border-top:1px solid #e8e8e8;margin-top:40px;padding-top:14px}
+.cta{font-size:14px;color:#444;border-top:1px solid #e8e8e8;margin-top:32px;padding-top:16px}
+.aside{font-size:14px;color:#444;margin-top:16px}.offer{font-size:14px;color:#444;border-top:1px solid #e8e8e8;margin-top:16px;padding-top:16px}.table-scroll{overflow-x:auto;margin:14px 0}.table-scroll>table{margin:0}.table-scroll:focus-visible{outline:2px solid #0969da;outline-offset:2px}body{overflow-wrap:break-word}</style>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "launchd Exit Code 78: My Jobs Never Started Because Their Logs Were on an External Drive", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "inLanguage": "en", "author": {"@type": "Person", "name": "hexisteme", "url": "https://hexisteme.github.io/"}, "about": "Exit code 78 (EX_CONFIG) from launchd when a job's log path is on an external drive, with controlled test jobs.", "image": "https://hexisteme.github.io/notes/og/launchd-exit-78-log-path-external-drive.png", "publisher": {"@type": "Organization", "name": "hexisteme", "url": "https://hexisteme.github.io/"}}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What does launchd exit code 78 mean?", "acceptedAnswer": {"@type": "Answer", "text": "It's EX_CONFIG, a configuration error. In my tests a log path on an external drive, a program path that doesn't exist and a working directory that doesn't exist all ended with 78, so the code alone doesn't tell you which one it is."}}, {"@type": "Question", "name": "Can launchd write its logs to an external drive on macOS?", "acceptedAnswer": {"@type": "Answer", "text": "Not on my Mac with macOS 27.2.1. The test jobs whose log path pointed straight at the external drive all ended with 78, even when the log file already existed. A link there that led to an internal file worked, and so did letting bash do its own redirect."}}, {"@type": "Question", "name": "Does giving xpcproxy Full Disk Access help?", "acceptedAnswer": {"@type": "Answer", "text": "It didn't for me. The refusals continued with the grant in place, both on December 11 and on December 22."}}]}
+</script>
+<script data-goatcounter="https://hexisteme.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<h1>launchd Exit Code 78: My Jobs Never Started Because Their Logs Were on an External Drive</h1>
+<p class="meta"><a href="../">← hexisteme</a> · <a href="./">notes</a> · 2026-12-22</p>
+<div class="note">After a move to a new Mac, 22 launchd jobs ended with exit code 78 and wrote nothing. macOS had refused to let <code>xpcproxy</code>, launchd's helper, open their log files on an external drive, so the programs never ran. A missing program or working directory gives the same code.</div>
+
+<p>On December 10 I moved my scheduled jobs to a new Mac. The same external drive was plugged in. Of 81 jobs, 26 failed. Four of those were bash reporting <code>Operation not permitted</code> with exit code 126. The other 22 said this:</p>
+
+<pre><code>last exit code = 78: EX_CONFIG</code></pre>
+
+<p><code>EX_CONFIG</code> is "configuration error" in <code>sysexits.h</code>. That was all I had to go on, because the programs themselves had written nothing.</p>
+
+<p>Timing was one possible explanation: launchd starting jobs before the drive was mounted. It wasn't that. With the drive mounted, 115 retries failed the same way. Then I gave the programs Full Disk Access. That fixed the four bash jobs and none of the others.</p>
+
+<h2 id="the-smallest-job-that-fails">The smallest job that fails</h2>
+
+<p>This fragment, inside an ordinary plist with a <code>Label</code>, is enough to reproduce it on my Mac. <code>(external drive)</code> stands for the drive's path:</p>
+
+<pre><code>&lt;key&gt;ProgramArguments&lt;/key&gt;
+&lt;array&gt;
+  &lt;string&gt;/bin/echo&lt;/string&gt;
+  &lt;string&gt;hello&lt;/string&gt;
+&lt;/array&gt;
+&lt;key&gt;StandardOutPath&lt;/key&gt;
+&lt;string&gt;(external drive)/logs/hello.log&lt;/string&gt;
+&lt;key&gt;StandardErrorPath&lt;/key&gt;
+&lt;string&gt;(external drive)/logs/hello.log&lt;/string&gt;</code></pre>
+
+<p><code>echo</code> needs no permission to anything. The job still ends with 78. I ran variations as temporary jobs on December 22:</p>
+
+<div class="table-scroll" role="region" aria-label="Table 1: The smallest job that fails" tabindex="0">
+<table>
+<thead><tr><th>Job</th><th>Where the plist's log path points</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td><code>/bin/echo hello</code></td><td>external drive</td><td>78</td></tr>
+<tr><td><code>/bin/bash -c "echo hello"</code></td><td>external drive</td><td>78</td></tr>
+<tr><td><code>/bin/echo hello</code></td><td>external drive, log file created beforehand</td><td>78, file still empty</td></tr>
+<tr><td><code>/bin/echo hello</code></td><td>external drive, new subfolder</td><td>78</td></tr>
+<tr><td><code>/bin/echo hello</code></td><td>internal disk, folder doesn't exist</td><td>0, launchd created the folder</td></tr>
+<tr><td><code>/bin/echo hello</code></td><td>a link on the external drive to an internal file</td><td>0, <code>hello</code> written</td></tr>
+<tr><td><code>bash -c 'echo hello &gt;&gt; "(external drive)/redirect.log" 2&gt;&amp;1'</code></td><td>internal disk</td><td>0, <code>hello</code> written to the external drive</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>The bash row near the top matters. Bash has Full Disk Access on this Mac, and in the last row it writes to the external drive without trouble. When launchd is the one asked to open the log there, bash's access makes no difference.</p>
+
+<h2 id="who-was-refused">Who was refused</h2>
+
+<p>The system log has the answer. My first search came back empty, and the lines appeared once I added both <code>--info</code> and <code>--debug</code>.</p>
+
+<pre><code>/usr/bin/log show --last 5m --info --debug --predicate &#x27;eventMessage CONTAINS &quot;xpcproxy&quot;&#x27;</code></pre>
+
+<p>Use the full path. In zsh, <code>log</code> is a builtin, and <code>log show</code> stops with <code>too many arguments</code>.</p>
+
+<p>Two lines from one of the failing jobs, with the path shortened:</p>
+
+<pre><code>kernel (Sandbox) sandboxd rejected approval request from xpcproxy for kTCCServiceSystemPolicyRemovableVolumes (…/pre.log): denied
+launchd: xpcproxy exited due to exit(78)</code></pre>
+
+<p><code>xpcproxy</code> is the helper launchd goes through before your program runs. The refused path is the log file, and the permission is the one for removable volumes. So the log is refused before your program starts. I checked that with two more jobs that ran the same command, a <code>touch</code> on a marker file on the internal disk. With the log on the external drive, the job ended with 78 and there was no marker. With the log on the internal disk, it exited 0 and the marker was there. That's why nothing I granted to my own programs helped, and why no program got to write an error.</p>
+
+<p>I tried the next obvious thing, too. I gave <code>xpcproxy</code> itself Full Disk Access. The refusals continued, both on December 11 and in the December 22 runs, where the grant was still in place. I wouldn't bother with it.</p>
+
+<p>The <code>launchd.plist</code> man page says the log file is created if it doesn't exist. Its entry for <code>StandardOutPath</code> doesn't mention removable volumes.</p>
+
+<h2 id="other-ways-to-get-the-same-78">Other ways to get the same 78</h2>
+
+<p>It would be easy to conclude that 78 means the log path. Four more test jobs, all logging to the internal disk, show otherwise:</p>
+
+<div class="table-scroll" role="region" aria-label="Table 2: Other ways to get the same 78" tabindex="0">
+<table>
+<thead><tr><th>Job</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>working directory on the external drive</td><td>0</td></tr>
+<tr><td>the same, with bash listing that directory</td><td>0, files listed</td></tr>
+<tr><td>program path that doesn't exist</td><td>78</td></tr>
+<tr><td>working directory that doesn't exist</td><td>78</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>So a missing program, a missing working directory and a refused log file all look alike from <code>launchctl</code>. The rejected-request line in the system log is what separates the third from the first two. After a move to a new machine, all three are plausible.</p>
+
+<h2 id="the-fix-that-kept-my-tools-working">The fix that kept my tools working</h2>
+
+<p>I moved the logs to the internal disk and left links at the old paths, for 40 jobs. launchd's plists point to the new location, and anything that read the old paths still finds the files. After that, 0 of 81 jobs were blocked, including the 22 that had ended with 78. I didn't pull the refusal line for each of those 22, so this result and the test jobs are my evidence for them.</p>
+
+<p>This lists the current user's jobs whose log path still starts with a given folder and isn't a link. End the folder with a slash, or it will also match a longer name that starts the same way. It prints one row per log key, assumes every plist is valid, and checks only the log file itself for a link, not the folders above it:</p>
+
+<pre><code>import pathlib, plistlib, sys
+
+prefix = sys.argv[1]
+for plist in sorted(pathlib.Path.home().glob(&quot;Library/LaunchAgents/*.plist&quot;)):
+    job = plistlib.loads(plist.read_bytes())
+    for key in (&quot;StandardOutPath&quot;, &quot;StandardErrorPath&quot;):
+        path = job.get(key, &quot;&quot;)
+        if path.startswith(prefix) and not pathlib.Path(path).is_symlink():
+            print(job[&quot;Label&quot;], key, path)</code></pre>
+
+<p>The other option is the last row of the first table. Let the command do its own redirect, and leave the plist's log on the internal disk. That needs a program with access to the drive, and the internal log can still catch what bash prints before the redirect takes over.</p>
+
+<h2 id="my-health-check-said-everything-was-fine">My health check said everything was fine</h2>
+
+<p>I had a script to check the jobs after the move. Right after I switched them on, it reported zero failures. It counted a job as failed if its state was <code>spawn failed</code> or its last exit code was 126. Jobs that died with 78 were sitting in <code>spawn scheduled</code> or <code>not running</code>, and a healthy job between runs is also <code>not running</code>.</p>
+
+<p><code>launchctl bootstrap</code> and <code>launchctl kickstart</code> didn't warn me either. In the test jobs both returned success every time.</p>
+
+<p>The check now flags 78 as well. Its regression test loads three temporary jobs that exit 78, 126 and 0, and confirms that only the first two are reported. For a quick look, the second column of <code>launchctl list</code> is the last exit status:</p>
+
+<pre><code>launchctl list | awk &#x27;$2 == 78 {print $3}&#x27;</code></pre>
+
+<h2 id="three-paths-to-check-first">Three paths to check first</h2>
+
+<p>An empty log can look like a program that had nothing to say. Here the program had never run, and the log was the reason. When a launchd job shows 78 and no output, check three paths in the plist before reading any of your own code: the program, the working directory and the log.</p>
+
+<p>I tested one external drive on one Mac with macOS 27.2.1. I didn't test network volumes.</p>
+
+<h2>FAQ</h2>
+<h3>What does launchd exit code 78 mean?</h3>
+<p>It's EX_CONFIG, a configuration error. In my tests a log path on an external drive, a program path that doesn't exist and a working directory that doesn't exist all ended with 78, so the code alone doesn't tell you which one it is.</p>
+<h3>Can launchd write its logs to an external drive on macOS?</h3>
+<p>Not on my Mac with macOS 27.2.1. The test jobs whose log path pointed straight at the external drive all ended with 78, even when the log file already existed. A link there that led to an internal file worked, and so did letting bash do its own redirect.</p>
+<h3>Does giving xpcproxy Full Disk Access help?</h3>
+<p>It didn't for me. The refusals continued with the grant in place, both on December 11 and on December 22.</p>
+
+<h2>Related notes</h2>
+<ul>
+<li><a href="./cron-launchd-unified-dashboard.html">Aggregating cron and macOS launchd into one read-only dashboard — without migrating either</a></li>
+<li><a href="./exit-zero-empty-stdout-the-quota-died-on-stderr.html">Exit 0, Empty stdout: the Quota Died on stderr</a></li>
+<li><a href="./macos-mdnsresponder-zombie-dns.html">macOS: nslookup works but curl and Python &quot;Could not resolve host&quot; — the mDNSResponder zombie</a></li>
+</ul>
+
+<div class="cta"><strong>Fixed your problem?</strong> Good — that's the whole point of this page. Every note on this site is free to read. I write one of these up whenever I hit a failure worth recording: agent-fleet operations, harness bugs, and the measurement that proved the fix. <strong><a href="https://hexisteme.beehiiv.com/?modal=signup&amp;utm_campaign=notes-engineering&amp;utm_content=launchd-exit-78-log-path-external-drive">The email list for these notes</a></strong> — no issue has gone out yet, so you would be on it before the first one.</div>
+
+<div class="foot"><a href="../">← hexisteme</a> · <a href="./">notes</a> · <a href="/about/">about</a> · <a href="/editorial-policy/">editorial policy</a> · <a href="/privacy-policy/">privacy</a> · <a href="/contact/">contact</a> · CC-BY 4.0</div>
+</body>
+</html>
