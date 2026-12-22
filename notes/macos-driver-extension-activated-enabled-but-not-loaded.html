@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-7043920969859832">
+<title>macOS Listed My Driver Extension as Activated and Enabled. It Had Failed to Start. — hexisteme notes</title>
+<meta name="description" content="After Migration Assistant, Karabiner&#x27;s driver showed as activated and enabled while its virtual keyboard was missing from the device list. One log line explained it, and deactivating before activating made macOS install a fresh copy that loaded without another reboot.">
+<link rel="canonical" href="https://hexisteme.github.io/notes/macos-driver-extension-activated-enabled-but-not-loaded.html">
+<meta name="robots" content="max-image-preview:large">
+<meta name="author" content="hexisteme">
+<meta property="og:type" content="article">
+<meta property="og:title" content="macOS Listed My Driver Extension as Activated and Enabled. It Had Failed to Start.">
+<meta property="og:description" content="After Migration Assistant, Karabiner&#x27;s driver showed as activated and enabled while its virtual keyboard was missing from the device list. One log line explained it, and deactivating before activating made macOS install a fresh copy that loaded without another reboot.">
+<meta property="og:url" content="https://hexisteme.github.io/notes/macos-driver-extension-activated-enabled-but-not-loaded.html">
+<meta property="og:site_name" content="hexisteme notes">
+<meta property="og:image" content="https://hexisteme.github.io/notes/og/macos-driver-extension-activated-enabled-but-not-loaded.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:published_time" content="2026-12-22">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="macOS Listed My Driver Extension as Activated and Enabled. It Had Failed to Start.">
+<meta name="twitter:description" content="After Migration Assistant, Karabiner&#x27;s driver showed as activated and enabled while its virtual keyboard was missing from the device list. One log line explained it, and deactivating before activating made macOS install a fresh copy that loaded without another reboot.">
+<meta name="twitter:image" content="https://hexisteme.github.io/notes/og/macos-driver-extension-activated-enabled-but-not-loaded.png">
+<style>
+body{font:16px/1.75 -apple-system,system-ui,sans-serif;max-width:780px;margin:0 auto;padding:28px 24px;color:#1a1a1a}
+a{color:#0969da}h1{font-size:26px;line-height:1.3;margin-bottom:6px}h2{font-size:19px;margin-top:36px;border-bottom:1px solid #e8e8e8;padding-bottom:5px}h3{font-size:16px;margin-top:24px}
+code{background:#f6f8fa;border-radius:4px;padding:1px 6px;font-size:13.5px;font-family:ui-monospace,monospace}
+pre{background:#f6f8fa;border-radius:8px;padding:16px;overflow-x:auto;font-size:13.5px;font-family:ui-monospace,monospace;line-height:1.5}
+table{border-collapse:collapse;width:100%;margin:14px 0}th,td{border:1px solid #e0e0e0;padding:8px 12px;text-align:left}th{background:#f6f8fa;font-weight:600}
+.note{background:#f0f7ff;border-left:3px solid #0969da;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
+.warn{background:#fff8e1;border-left:3px solid #f0a500;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
+.meta{font-size:13px;color:#666}.foot{font-size:13px;color:#666;border-top:1px solid #e8e8e8;margin-top:40px;padding-top:14px}
+.cta{font-size:14px;color:#444;border-top:1px solid #e8e8e8;margin-top:32px;padding-top:16px}
+.aside{font-size:14px;color:#444;margin-top:16px}.offer{font-size:14px;color:#444;border-top:1px solid #e8e8e8;margin-top:16px;padding-top:16px}.table-scroll{overflow-x:auto;margin:14px 0}.table-scroll>table{margin:0}.table-scroll:focus-visible{outline:2px solid #0969da;outline-offset:2px}body{overflow-wrap:break-word}</style>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "macOS Listed My Driver Extension as Activated and Enabled. It Had Failed to Start.", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "inLanguage": "en", "author": {"@type": "Person", "name": "hexisteme", "url": "https://hexisteme.github.io/"}, "about": "Diagnosing a macOS driver extension that is listed as activated enabled but never loaded after a Mac migration.", "image": "https://hexisteme.github.io/notes/og/macos-driver-extension-activated-enabled-but-not-loaded.png", "publisher": {"@type": "Organization", "name": "hexisteme", "url": "https://hexisteme.github.io/"}}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does [activated enabled] mean a macOS driver extension is running?", "acceptedAnswer": {"@type": "Answer", "text": "Not in my case. The driver failed to start, the system log said \"Activating anyway\", and the state moved to activated_enabled within the same second. Check that the device the driver provides exists."}}, {"@type": "Question", "name": "How do I fix Karabiner's virtual keyboard not being ready after Migration Assistant?", "acceptedAnswer": {"@type": "Answer", "text": "Running the bundled manager's deactivate command first, then activate, then approving the driver in System Settings worked for me without another reboot. Someone in the upstream issue rebooted between deactivating and approving."}}, {"@type": "Question", "name": "Why doesn't running activate again help?", "acceptedAnswer": {"@type": "Answer", "text": "A diagnostic log in the upstream issue shows macOS finding an existing entry of the same version that is already activated_enabled and deciding there is nothing to do, so no new copy is made."}}]}
+</script>
+<script data-goatcounter="https://hexisteme.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<h1>macOS Listed My Driver Extension as Activated and Enabled. It Had Failed to Start.</h1>
+<p class="meta"><a href="../">← hexisteme</a> · <a href="./">notes</a> · 2026-12-22</p>
+<div class="note">After Migration Assistant, macOS listed Karabiner's driver extension as activated and enabled while its virtual keyboard was missing from the device list. The system log showed error 80 on the driver copied from the old Mac, a failed start, and then "Activating anyway". Deactivating and then activating installed a fresh copy that loaded.</div>
+
+<p>I moved from a Mac mini to a Mac Studio with Migration Assistant in December. My Karabiner-Elements settings came across, but the key remapping didn't work. I use the right Option key to switch between Korean and English, and on the new Mac it did nothing.</p>
+
+<p>macOS said the driver was fine:</p>
+
+<pre><code>$ systemextensionsctl list
+org.pqrs.Karabiner-DriverKit-VirtualHIDDevice (1.8.0/1.8.0) [activated enabled]</code></pre>
+
+<p>It wasn't running. This is what I checked, what didn't help, and the order of two commands that did.</p>
+
+<h2 id="ask-for-the-device-not-the-status">Ask for the device, not the status</h2>
+
+<p>Karabiner sends its remapped keys through a virtual keyboard, which a driver extension provides. If the driver is running, that keyboard exists as a device. So I searched the output of <code>ioreg</code>, which lists the devices macOS knows about, for <code>VirtualHID</code>.</p>
+
+<p>There were 0 matches. Karabiner's own log agreed. <code>/var/log/karabiner/virtual_hid_device_service.log</code> repeated <code>virtual_hid_keyboard is not ready</code> about every 5 seconds.</p>
+
+<p>So the device list had nothing, and Karabiner was still waiting for its keyboard, while the status said enabled. I believed the device list.</p>
+
+<h2 id="what-didn-t-help">What didn't help</h2>
+
+<p>I tried these in order:</p>
+
+<ul><li>The <code>forceActivate</code> command in Karabiner's driver manager. No change.</li><li>Switching the driver extension off and on in System Settings. The state became <code>[terminating for disable but still running]</code>, which looked like it was waiting for a reboot.</li><li>Rebooting and switching it on again. The state went back to <code>[activated enabled]</code>, and there was still no virtual keyboard.</li></ul>
+
+<p>I also ran <code>codesign</code> on the installed copy of the driver, and it said the signature was valid.</p>
+
+<h2 id="the-line-that-explained-it">The line that explained it</h2>
+
+<p>After the reboot I read the system log for the second in which I'd switched the driver on. Two processes matter here: <code>sysextd</code>, which manages system extensions, and <code>kernelmanagerd</code>, which handles loading this one. I've shortened the lines:</p>
+
+<pre><code>sysextd          advancing state from activated_disabled to activated_enabling
+kernelmanagerd E openat_authenticated_np() failed at path
+                 /Library/SystemExtensions/B4DE6C06-…/org.pqrs.Karabiner-DriverKit-VirtualHIDDevice.dext
+                 with (errno 80)
+sysextd          failed to start extension … Error Domain=kernelmanagerd.KMError Code=5 &quot;(null)&quot;.
+                 Activating anyway.
+sysextd          advancing state from activated_enabling to activated_enabled</code></pre>
+
+<p>Error 80 is <code>EAUTH</code>, an authentication error. The driver failed to start, <code>sysextd</code> wrote "Activating anyway", and the state moved to enabled within the same second. The status I'd been trusting records that the extension was approved and switched on. It doesn't record that the driver loaded.</p>
+
+<p>To look for the same thing on your Mac, switch the driver extension on and then read the last few minutes of <code>kernelmanagerd</code> and <code>sysextd</code> messages with <code>/usr/bin/log show</code>.</p>
+
+<h2 id="it-was-still-the-old-mac-s-copy">It was still the old Mac's copy</h2>
+
+<p>macOS keeps installed extensions in <code>/Library/SystemExtensions</code>, each in a folder with a random ID. The folder in that error was dated January 2025, and I moved to the new Mac in December 2026. So this copy had come over from the old one, along with its "enabled" state.</p>
+
+<p>While preparing this post I compared it with the copy that works now. Both say version 1.8.0, but they're different builds. The old one was signed on August 30, 2024. The new one was signed on July 3, 2026, and has the same date as the driver inside the Karabiner app I have installed.</p>
+
+<p>The log names the old folder only for my third attempt. I think the first two were working on the same copy, which would explain why nothing changed.</p>
+
+<h2 id="deactivate-first-then-activate">Deactivate first, then activate</h2>
+
+<p>Karabiner ships a small manager app with both commands. This is what worked:</p>
+
+<pre><code>M=&quot;/Applications/.Karabiner-VirtualHIDDevice-Manager.app/Contents/MacOS/Karabiner-VirtualHIDDevice-Manager&quot;
+&quot;$M&quot; deactivate
+&quot;$M&quot; activate</code></pre>
+
+<p><code>deactivate</code> asked for my password. <code>activate</code> created a new copy in a folder with a new ID. Then I approved it in System Settings, under General, Login Items &amp; Extensions, Driver Extensions.</p>
+
+<p>It loaded without another reboot. The number of <code>VirtualHID</code> matches in <code>ioreg</code> went from 0 to 13, and Karabiner's log said <code>virtual_hid_keyboard_ready_ is changed: true</code>.</p>
+
+<p>The old copy stayed in the list as <code>[terminating for uninstall but still running]</code>. On December 22, 11 days later and with no reboot in between, it was still there.</p>
+
+<h2 id="why-activate-alone-isn-t-enough">Why activate alone isn't enough</h2>
+
+<p>Other people have hit this. <a href="https://github.com/pqrs-org/Karabiner-Elements/issues/4587">Issue 4587</a> in the Karabiner repository describes the same symptoms, and a diagnostic log posted there shows the missing piece. When <code>activate</code> runs, macOS finds an existing entry of the same version that is already <code>activated_enabled</code>, and decides there's nothing to do. No new copy gets made, so the bad one stays. My two builds share a version number, so a plain <code>activate</code> would probably have stopped at the same point. After <code>deactivate</code>, it created a new copy.</p>
+
+<p>Some details there differ from mine:</p>
+
+<ul><li>One person on macOS 15.8.3 fixed it with deactivate, a reboot and a new approval. They had compared code hashes and found that the installed driver didn't match the hash macOS had registered for it. Someone on 27.2.1 then reported that the same steps worked. I didn't need a reboot at that point, but it's the next thing to try if the driver doesn't load.</li><li>I found no such mismatch on my Mac, but I only looked on December 22, after the repair. The registered hash matched the old copy then. I don't know whether it matched when the driver failed.</li><li>Not everyone there said they had migrated from another Mac. A stale copy from migration fits my case, and I can't say it explains theirs.</li></ul>
+
+<h2 id="what-i-can-and-can-t-claim">What I can and can't claim</h2>
+
+<p>This happened once, on one Mac, and I can't trigger it again to test it. The log is clear that opening the driver returned error 80 and that the extension failed to start. The reason is less clear. The copy that failed came from another Mac, and it was also an older build than the one that loaded. Either could be the cause. I can't separate them, because the fix changed both at once.</p>
+
+<p>Karabiner wasn't the only driver that came across. Logitech G HUB's extension had been copied too, with a date from August 2025. On December 22 it was listed as <code>activated waiting for user</code>. I haven't tested whether it has the same problem.</p>
+
+<p>For any driver extension after a migration, I'd check that the device exists before trusting the status. If the list says enabled and the device isn't there, look for "Activating anyway".</p>
+
+<h2>FAQ</h2>
+<h3>Does [activated enabled] mean a macOS driver extension is running?</h3>
+<p>Not in my case. The driver failed to start, the system log said "Activating anyway", and the state moved to activated_enabled within the same second. Check that the device the driver provides exists.</p>
+<h3>How do I fix Karabiner&#x27;s virtual keyboard not being ready after Migration Assistant?</h3>
+<p>Running the bundled manager's deactivate command first, then activate, then approving the driver in System Settings worked for me without another reboot. Someone in the upstream issue rebooted between deactivating and approving.</p>
+<h3>Why doesn&#x27;t running activate again help?</h3>
+<p>A diagnostic log in the upstream issue shows macOS finding an existing entry of the same version that is already activated_enabled and deciding there is nothing to do, so no new copy is made.</p>
+
+<h2>Related notes</h2>
+<ul>
+<li><a href="./your-tests-check-existence-not-visibility.html">The Assert Counted 100 Dots. The Screen Showed Two.</a></li>
+<li><a href="./macos-mdnsresponder-zombie-dns.html">macOS: nslookup works but curl and Python &quot;Could not resolve host&quot; — the mDNSResponder zombie</a></li>
+</ul>
+
+<div class="cta"><strong>Fixed your problem?</strong> Good — that's the whole point of this page. Every note on this site is free to read. I write one of these up whenever I hit a failure worth recording: agent-fleet operations, harness bugs, and the measurement that proved the fix. <strong><a href="https://hexisteme.beehiiv.com/?modal=signup&amp;utm_campaign=notes-engineering&amp;utm_content=macos-driver-extension-activated-enabled-but-not-loaded">The email list for these notes</a></strong> — no issue has gone out yet, so you would be on it before the first one.</div>
+
+<div class="foot"><a href="../">← hexisteme</a> · <a href="./">notes</a> · <a href="/about/">about</a> · <a href="/editorial-policy/">editorial policy</a> · <a href="/privacy-policy/">privacy</a> · <a href="/contact/">contact</a> · CC-BY 4.0</div>
+</body>
+</html>
