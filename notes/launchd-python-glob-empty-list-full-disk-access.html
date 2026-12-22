@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-7043920969859832">
+<title>launchd Ran My Python Job, glob Found Nothing, and the Exit Code Was 0 — hexisteme notes</title>
+<meta name="description" content="A launchd job reported zero usage because macOS blocked Python from an external drive and glob returned an empty list instead of an error. In six test runs, access matched the Full Disk Access status of the program launchd started.">
+<link rel="canonical" href="https://hexisteme.github.io/notes/launchd-python-glob-empty-list-full-disk-access.html">
+<meta name="robots" content="max-image-preview:large">
+<meta name="author" content="hexisteme">
+<meta property="og:type" content="article">
+<meta property="og:title" content="launchd Ran My Python Job, glob Found Nothing, and the Exit Code Was 0">
+<meta property="og:description" content="A launchd job reported zero usage because macOS blocked Python from an external drive and glob returned an empty list instead of an error. In six test runs, access matched the Full Disk Access status of the program launchd started.">
+<meta property="og:url" content="https://hexisteme.github.io/notes/launchd-python-glob-empty-list-full-disk-access.html">
+<meta property="og:site_name" content="hexisteme notes">
+<meta property="og:image" content="https://hexisteme.github.io/notes/og/launchd-python-glob-empty-list-full-disk-access.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:published_time" content="2026-12-22">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="launchd Ran My Python Job, glob Found Nothing, and the Exit Code Was 0">
+<meta name="twitter:description" content="A launchd job reported zero usage because macOS blocked Python from an external drive and glob returned an empty list instead of an error. In six test runs, access matched the Full Disk Access status of the program launchd started.">
+<meta name="twitter:image" content="https://hexisteme.github.io/notes/og/launchd-python-glob-empty-list-full-disk-access.png">
+<style>
+body{font:16px/1.75 -apple-system,system-ui,sans-serif;max-width:780px;margin:0 auto;padding:28px 24px;color:#1a1a1a}
+a{color:#0969da}h1{font-size:26px;line-height:1.3;margin-bottom:6px}h2{font-size:19px;margin-top:36px;border-bottom:1px solid #e8e8e8;padding-bottom:5px}h3{font-size:16px;margin-top:24px}
+code{background:#f6f8fa;border-radius:4px;padding:1px 6px;font-size:13.5px;font-family:ui-monospace,monospace}
+pre{background:#f6f8fa;border-radius:8px;padding:16px;overflow-x:auto;font-size:13.5px;font-family:ui-monospace,monospace;line-height:1.5}
+table{border-collapse:collapse;width:100%;margin:14px 0}th,td{border:1px solid #e0e0e0;padding:8px 12px;text-align:left}th{background:#f6f8fa;font-weight:600}
+.note{background:#f0f7ff;border-left:3px solid #0969da;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
+.warn{background:#fff8e1;border-left:3px solid #f0a500;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
+.meta{font-size:13px;color:#666}.foot{font-size:13px;color:#666;border-top:1px solid #e8e8e8;margin-top:40px;padding-top:14px}
+.cta{font-size:14px;color:#444;border-top:1px solid #e8e8e8;margin-top:32px;padding-top:16px}
+.aside{font-size:14px;color:#444;margin-top:16px}.offer{font-size:14px;color:#444;border-top:1px solid #e8e8e8;margin-top:16px;padding-top:16px}.table-scroll{overflow-x:auto;margin:14px 0}.table-scroll>table{margin:0}.table-scroll:focus-visible{outline:2px solid #0969da;outline-offset:2px}body{overflow-wrap:break-word}</style>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "launchd Ran My Python Job, glob Found Nothing, and the Exit Code Was 0", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "inLanguage": "en", "author": {"@type": "Person", "name": "hexisteme", "url": "https://hexisteme.github.io/"}, "about": "Why Python's glob returns an empty list under launchd when macOS denies access to an external drive, and which program's Full Disk Access seems to count.", "image": "https://hexisteme.github.io/notes/og/launchd-python-glob-empty-list-full-disk-access.png", "publisher": {"@type": "Organization", "name": "hexisteme", "url": "https://hexisteme.github.io/"}}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why does glob return an empty list instead of a permission error?", "acceptedAnswer": {"@type": "Answer", "text": "The helper behind glob.glob wraps the directory scan in except OSError and returns nothing. Path.glob and os.walk also gave me an empty result on an unreadable folder. os.listdir, os.scandir and Path.iterdir raised PermissionError."}}, {"@type": "Question", "name": "Why can my Python script read an external drive in the terminal but not under launchd?", "acceptedAnswer": {"@type": "Answer", "text": "In my tests, access matched the permission of the program launchd started. A command typed into a terminal normally runs under the terminal app's own privacy permissions, so it can succeed there and fail under launchd."}}, {"@type": "Question", "name": "Does wrapping the command in bash fix it?", "acceptedAnswer": {"@type": "Answer", "text": "It did on my Mac, where bash has Full Disk Access. The same wrapper with dash, which doesn't have it, failed. Check what bash is allowed to do before you rely on the wrapper."}}]}
+</script>
+<script data-goatcounter="https://hexisteme.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<h1>launchd Ran My Python Job, glob Found Nothing, and the Exit Code Was 0</h1>
+<p class="meta"><a href="../">← hexisteme</a> · <a href="./">notes</a> · 2026-12-22</p>
+<div class="note">A daily launchd job recorded zero usage and exited 0 because macOS blocked Python from an external drive and <code>glob</code> returned an empty list. In six test runs, access matched the Full Disk Access status of the program launchd started, not of the interpreter that ended up running.</div>
+
+<p>I have a small Python job that adds up my AI usage once a day and writes a cache file. A dashboard reads that file. On December 12 the cache said this:</p>
+
+<pre><code>week_used=0.0 sessions=0</code></pre>
+
+<p>The job had exited 0 and reported no error. The number was wrong. The same job, once fixed, counted 106 sessions for that week.</p>
+
+<p>The session records live on an external drive. macOS had refused to let this job read the folder, and <code>glob</code> had turned that refusal into an empty list.</p>
+
+<h2 id="an-empty-list-can-mean-not-allowed">An empty list can mean "not allowed"</h2>
+
+<p>This is easy to reproduce without launchd. Make a throwaway folder called <code>locked</code> with a file in it, run <code>chmod 000 locked</code>, and ask Python about it. (<code>chmod 755 locked</code> opens it again.) On Python 3.13 I got:</p>
+
+<div class="table-scroll" role="region" aria-label="Table 1: An empty list can mean &quot;not allowed&quot;" tabindex="0">
+<table>
+<thead><tr><th>Call</th><th>Result on an unreadable folder</th></tr></thead>
+<tbody>
+<tr><td><code>glob.glob("locked/*")</code></td><td><code>[]</code></td></tr>
+<tr><td><code>list(Path("locked").glob("*"))</code></td><td><code>[]</code></td></tr>
+<tr><td><code>os.walk("locked")</code></td><td>yields nothing</td></tr>
+<tr><td><code>os.path.exists("locked")</code></td><td><code>True</code></td></tr>
+<tr><td><code>os.path.isdir("locked")</code></td><td><code>True</code></td></tr>
+<tr><td><code>os.listdir("locked")</code></td><td><code>PermissionError</code></td></tr>
+<tr><td><code>os.scandir("locked")</code></td><td><code>PermissionError</code></td></tr>
+<tr><td><code>Path("locked").iterdir()</code></td><td><code>PermissionError</code></td></tr>
+</tbody>
+</table>
+</div>
+
+<p>The reason is in the standard library: the helper behind <code>glob.glob</code> wraps the directory scan in <code>except OSError: return</code>. <code>os.walk</code> also drops the error unless you pass an <code>onerror</code> function. The error number differs, 13 from <code>chmod</code> and 1 from the refusal under launchd, but <code>glob</code> hides both.</p>
+
+<p>So the obvious guard doesn't help. I could have checked that the folder existed before counting, and the check would have passed. In the launchd runs below, <code>exists</code> and <code>isdir</code> were <code>True</code> in every case where the listing failed.</p>
+
+<p>Other jobs on the same Mac had the same access problem and failed loudly, because their script file was on the external drive too. Python couldn't open the script, printed <code>[Errno 1]</code> and exited 2. The usage job's script was on the internal disk, so it started fine and counted nothing.</p>
+
+<h2 id="which-program-does-macos-check">Which program does macOS check?</h2>
+
+<p>My fix that day had two parts. The script got a check, which I'll come to. The launchd job got a bash wrapper:</p>
+
+<pre><code>&lt;key&gt;ProgramArguments&lt;/key&gt;
+&lt;array&gt;
+  &lt;string&gt;/bin/bash&lt;/string&gt;
+  &lt;string&gt;-c&lt;/string&gt;
+  &lt;string&gt;exec /usr/bin/python3 /path/to/job.py&lt;/string&gt;
+&lt;/array&gt;</code></pre>
+
+<p>It worked. After the change, a real launchd run wrote <code>week_used=10909.93 sessions=106</code>. My note from that day says that wrapping the command in bash fixes it.</p>
+
+<p>It doesn't say why, so I tested it while preparing this post on December 22. I made a folder with four files on the external drive and a probe script on the internal disk, and ran the probe from temporary launchd jobs. Between runs I changed only what launchd started, which in the last row also means a different Python version. That row comes from an earlier run of the same probe. Every job exited 0.</p>
+
+<div class="table-scroll" role="region" aria-label="Table 2: Which program does macOS check?" tabindex="0">
+<table>
+<thead><tr><th>launchd starts</th><th>Has Full Disk Access here</th><th><code>glob</code></th><th><code>os.listdir</code></th></tr></thead>
+<tbody>
+<tr><td><code>/usr/bin/python3</code></td><td>no</td><td>0</td><td><code>PermissionError(1, 'Operation not permitted')</code></td></tr>
+<tr><td>the real python3.9 inside Xcode</td><td>yes</td><td>4</td><td>4</td></tr>
+<tr><td><code>/bin/bash -c 'exec /usr/bin/python3 …'</code></td><td>yes (bash)</td><td>4</td><td>4</td></tr>
+<tr><td><code>/bin/dash -c 'exec /usr/bin/python3 …'</code></td><td>no</td><td>0</td><td><code>PermissionError(1, …)</code></td></tr>
+<tr><td><code>/usr/bin/env /usr/bin/python3 …</code></td><td>no</td><td>0</td><td><code>PermissionError(1, …)</code></td></tr>
+<tr><td>python.org's python3.13</td><td>yes</td><td>4</td><td>4</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>The dash row is the one that corrects my note. It's the same kind of wrapper, and it fails. On this Mac bash has Full Disk Access and dash doesn't. So wrapping isn't enough by itself. What fits the table is the grant on bash.</p>
+
+<p>The first two rows clear up a puzzle in my notes. <code>/usr/bin/python3</code> is a small stub that finds and runs the Python that ships with Xcode. That inner Python had Full Disk Access, and the job was refused anyway. Started directly by launchd, it can read the folder. Started through the stub, it can't.</p>
+
+<p>All six runs fit one reading: macOS judged each job by the program launchd started, not by the interpreter that ended up running. An Apple engineer's post on <a href="https://developer.apple.com/forums/thread/678819">file system permissions</a> describes the idea behind this. The system uses heuristics to decide which program is responsible for another one's file access.</p>
+
+<p>The post doesn't cover this exact case, so the reading is my inference from the table. I didn't turn one program's grant off and on to isolate it. One detail of my setup could also matter: Xcode itself is on the external drive on this Mac.</p>
+
+<h2 id="why-it-works-in-the-terminal">Why it works in the terminal</h2>
+
+<p>A command typed into a terminal normally runs under the terminal app's own privacy permissions. If your terminal has Full Disk Access, the script can find its files there and still find nothing under launchd. Test it the way it will run:</p>
+
+<pre><code>launchctl kickstart gui/$(id -u)/com.example.usage-job</code></pre>
+
+<p>Then read the output it wrote, not only the exit code. All my failing probes exited 0.</p>
+
+<h2 id="what-i-changed">What I changed</h2>
+
+<p>The job now lists the folder with a call that can fail, and refuses to overwrite a good cache when it does:</p>
+
+<pre><code>import os
+import sys
+
+def session_files(folder):
+    try:
+        names = os.listdir(folder)
+    except OSError as error:
+        print(f&quot;cannot read {folder}: {error!r}; keeping the previous cache&quot;, file=sys.stderr)
+        sys.exit(1)
+    return [os.path.join(folder, name) for name in names if name.endswith(&quot;.jsonl&quot;)]</code></pre>
+
+<p>This is a shortened version. It assumes a flat folder of <code>.jsonl</code> files, and it checks that the folder can be listed, not that every file in it can be read. The real script has four tests around it. An empty folder is still a valid result, and it still reports zero. An unreadable folder is now an error.</p>
+
+<p>For the permission there are two quick options, and both reach further than one job:</p>
+
+<ul><li>Keep the bash wrapper and give bash Full Disk Access. Every launchd job that starts with bash gets that access too.</li><li>Put the real interpreter's path in the plist and grant access to that. Every script started with that interpreter gets it.</li></ul>
+
+<p>My fix is the first one, and bash already had the grant on this machine for other jobs. It's convenient, and it isn't what Apple's engineer recommends. The same post advises against giving an interpreter this access, because then any script it runs has it. It suggests packaging the script as a standalone program with a grant of its own. I haven't tried that here.</p>
+
+<h2 id="zero-or-couldn-t-look">Zero, or couldn't look?</h2>
+
+<p>When a scheduled job reports zero, ask whether it could tell zero from "couldn't look". <code>glob</code> can't. One <code>os.listdir</code> on the top folder can, and it costs one line.</p>
+
+<p>The other lesson is about my own note. "Wrap it in bash" was true on this Mac and would probably fail on one where bash has no grant. It took one more row in a table to see that.</p>
+
+<p>This was one Mac on macOS 27.2.1 with one external drive.</p>
+
+<h2>FAQ</h2>
+<h3>Why does glob return an empty list instead of a permission error?</h3>
+<p>The helper behind glob.glob wraps the directory scan in except OSError and returns nothing. Path.glob and os.walk also gave me an empty result on an unreadable folder. os.listdir, os.scandir and Path.iterdir raised PermissionError.</p>
+<h3>Why can my Python script read an external drive in the terminal but not under launchd?</h3>
+<p>In my tests, access matched the permission of the program launchd started. A command typed into a terminal normally runs under the terminal app's own privacy permissions, so it can succeed there and fail under launchd.</p>
+<h3>Does wrapping the command in bash fix it?</h3>
+<p>It did on my Mac, where bash has Full Disk Access. The same wrapper with dash, which doesn't have it, failed. Check what bash is allowed to do before you rely on the wrapper.</p>
+
+<h2>Related notes</h2>
+<ul>
+<li><a href="./exit-zero-empty-stdout-the-quota-died-on-stderr.html">Exit 0, Empty stdout: the Quota Died on stderr</a></li>
+<li><a href="./cron-launchd-unified-dashboard.html">Aggregating cron and macOS launchd into one read-only dashboard — without migrating either</a></li>
+<li><a href="./your-tests-check-existence-not-visibility.html">The Assert Counted 100 Dots. The Screen Showed Two.</a></li>
+</ul>
+
+<div class="cta"><strong>Fixed your problem?</strong> Good — that's the whole point of this page. Every note on this site is free to read. I write one of these up whenever I hit a failure worth recording: agent-fleet operations, harness bugs, and the measurement that proved the fix. <strong><a href="https://hexisteme.beehiiv.com/?modal=signup&amp;utm_campaign=notes-engineering&amp;utm_content=launchd-python-glob-empty-list-full-disk-access">The email list for these notes</a></strong> — no issue has gone out yet, so you would be on it before the first one.</div>
+
+<div class="foot"><a href="../">← hexisteme</a> · <a href="./">notes</a> · <a href="/about/">about</a> · <a href="/editorial-policy/">editorial policy</a> · <a href="/privacy-policy/">privacy</a> · <a href="/contact/">contact</a> · CC-BY 4.0</div>
+</body>
+</html>
