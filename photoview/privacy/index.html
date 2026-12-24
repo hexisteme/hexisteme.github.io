@@ -24,7 +24,7 @@
 <body>
 <p class="back"><a href="../">← 오늘의 피냐루</a></p>
 <h1>개인정보처리방침</h1>
-<p class="meta">최종 수정일: 2026-12-22 · Effective: 2026-12-22</p>
+<p class="meta">최종 수정일: 2026-12-24 · Effective: 2026-12-24</p>
 
 
 <p>
@@ -58,7 +58,7 @@
     </tr>
     <tr>
       <td>사주 프로필(별명, 고른 경우 성별, 생년월일시·양력/음력, 출생지 이름·좌표·시간대, 프로필 구분 번호)</td>
-      <td>사주 풀이, 오늘 안내</td>
+      <td>사주 풀이, 오늘 점수·안내, 달력의 하루 점수</td>
       <td>기기에 저장 · 서버 전송 없음 · 기기 백업에서 제외</td>
     </tr>
     <tr>
@@ -97,7 +97,7 @@
   <li>카메라(전면)는 일기 사진을 찍을 때와 관상을 볼 때, iOS 권한 창에서 허용한 경우에만 사용합니다.</li>
   <li>사진 고르기는 iOS 사진 선택기로 하며, 사용자가 고른 사진 한 장만 앱에 들어옵니다. 사진 앱의 다른 사진은 읽지 않습니다.</li>
   <li>일기에 넣는 사진은 픽셀만 새 이미지로 다시 저장하므로 촬영 위치·기기 정보·깊이 같은 메타데이터가 빠집니다.</li>
-  <li>사진 앱 저장은 사용자가 공유 카드에서 직접 저장을 누를 때만, 추가 전용 권한으로 합니다.</li>
+  <li>사진 앱 저장은 사용자가 [저장] 또는 공유 화면의 [사진에 저장]을 직접 누를 때만, 추가 전용 권한으로 합니다.</li>
   <li>공유는 사용자가 공유 버튼을 눌러 직접 고른 앱으로만 보냅니다.</li>
   <li>오늘 운세 카드에는 오늘 점수·머리말·행운 아이템(색·숫자·방향·추천 시간)·「재미로 보는」 고지·날짜(월·일)·앱 이름 줄만, 궁합 카드에는 궁합 점수·풀이와 근거 문장·고지·카드를 만든 날의 월·일·앱 이름 줄만 들어갑니다. 생년월일·출생 시각·사주 기둥 글자·사진·얼굴 값은 넣지 않습니다.</li>
   <li>모든 공유 카드 아래 앱 이름 줄에는 「App Store에서 검색」 안내가 함께 들어갑니다. [공유하기]로 보낼 때는 보내는 앱이 글을 함께 받으면 카드 그림과 함께 앱 소개 한 줄(「오늘의 피냐루 · 셀카 일기 앱」)과 App Store 링크가 같이 갑니다. 링크에는 개발자 계정·매체를 나타내는 고정 값과 카드 종류를 나타내는 캠페인 표시(예: share_today)만 있고, 이름·생일·사주·풀이·얼굴 값은 들어가지 않습니다. 초대 받는 페이지의 App Store 버튼 링크에도 같은 고정 값과 캠페인 표시 invite_match만 있습니다.</li>
@@ -109,10 +109,10 @@
 <ul>
   <li><strong>일기 사진:</strong> 일기를 처음 쓰기 전에 보여 주는 안내에 동의한 뒤에만 찍거나 고를 수 있습니다. 찍거나 고른 얼굴 사진은 기기 안의 일기장에 둡니다.</li>
   <li><strong>찍을 때 거리:</strong> 앞 카메라가 깊이(TrueDepth)를 잴 수 있는 기기에서는, 찍는 동안 얼굴까지의 거리를 잽니다. 거리 안내나 자동 촬영에는 쓰지 않고, 그 사진을 찍은 조건으로 찍은 순간의 거리 값 하나만 일기에 적습니다. 깊이 지도는 저장하지 않으며 사진에도 넣지 않습니다. 얼굴 모양 지도를 만들거나 얼굴로 사람을 알아보지 않습니다.</li>
-  <li><strong>표정 도장 제안:</strong> 앱 카메라로 찍어 붙인 오늘 일기 사진 한 장에서, 앱에 들어 있는 모델(Google MediaPipe Face Landmarker)로 웃음 정도를, Apple Vision으로 얼굴 각도를 기기 안에서 재고, 얼굴 크기·밝기·선명도·얼굴 수로 사진 품질을 봅니다. 그 일기에는 웃음 값, 품질 통과 여부, 제안한 표정, 찍은 도장, 제안에 답했거나 도장을 직접 다뤘는지, 측정기 판, 입력 경로(앱 카메라로 찍어 정리한 사진이었는지)만 저장하고, 얼굴 점·각도 같은 나머지 잰 값은 저장하지 않습니다. 앨범 사진처럼 재지 않은 쪽에 도장을 직접 찍으면 그 도장만 저장합니다. 활짝 웃는 얼굴이나 무표정 같을 때만 도장을 권하고, 도장은 사용자가 [맞아요]를 누르거나 직접 고른 것만 찍힙니다. 「내 무표정 기준」은 사용자가 확인한 자기 일기의 값으로만 계산합니다. 감정을 판정하지 않습니다.</li>
-  <li><strong>관상:</strong> 관상을 볼 때 고른 얼굴 하나에서 눈·눈썹·코·입·얼굴선의 위치를 찾아 얼굴 비율을 잽니다(Apple Vision). 동의 화면에서 [동의하고 분석하기] 또는 [동의하고 카메라 켜기]를 누른 뒤에만 재고, 동의는 그 한 번에만 쓰며 다음에 다시 묻습니다. 일기 사진으로 관상을 볼 때도 같습니다. 관상 결과에 함께 보여 주는 얼굴형 유형도 그 화면에서만 보여 주고 저장하지 않습니다.</li>
+  <li><strong>표정 도장 제안:</strong> 앱 카메라로 찍어 붙인 오늘 일기 사진 한 장에서, 앱에 들어 있는 모델(Google MediaPipe Face Landmarker)로 웃음 정도를, Apple Vision으로 얼굴 각도를 기기 안에서 재고, 얼굴 수·각도·크기와 입이 화면 안에 있는지로 사진 품질을 봅니다. 밝기와 선명도도 재지만 지금은 통과 여부에 쓰지 않습니다. 그 일기에는 웃음 값, 품질 통과 여부, 제안한 표정, 찍은 도장, 제안에 답했거나 도장을 직접 다뤘는지, 측정기 판, 입력 경로(앱 카메라로 찍어 정리한 사진이었는지)만 저장하고, 얼굴 점·각도 같은 나머지 잰 값은 저장하지 않습니다. 앨범 사진처럼 재지 않은 쪽에 도장을 직접 찍으면 그 도장만 저장합니다. 활짝 웃는 얼굴이나 무표정 같을 때만 도장을 권하고, 도장은 사용자가 [맞아요]를 누르거나 직접 고른 것만 찍힙니다. 「내 무표정 기준」은 사용자가 확인한 자기 일기의 값으로만 계산합니다. 감정을 판정하지 않습니다.</li>
+  <li><strong>관상:</strong> 관상을 볼 때 고른 얼굴 하나에서 눈·눈썹·코·입·얼굴선의 위치를 찾아 얼굴 비율을 잽니다(Apple Vision). 동의 화면에서 [동의하고 분석하기] 또는 [동의하고 카메라 켜기]를 누른 뒤에만 재고, 동의는 그 사진 한 장에만 쓰며 다른 사진으로 볼 때는 다시 묻습니다. 일기 사진으로 관상을 볼 때도 같습니다. 관상 결과에 함께 보여 주는 얼굴형 유형도 그 화면에서만 보여 주고 저장하지 않습니다.</li>
   <li><strong>어디서:</strong> 위 처리는 모두 기기 안에서만 합니다. 서버로 보내지 않으므로 개발자도 일기 사진이나 잰 값을 볼 수 없습니다. 팔거나 다른 사람·회사에 넘기지 않으며, 광고·마케팅·데이터 마이닝에 쓰지 않습니다(Google AdMob에도 넘기지 않습니다). 얼굴로 사람을 알아보거나 구별하지 않고, 얼굴 인식용 템플릿을 만들지 않습니다.</li>
-  <li><strong>공유:</strong> 사용자가 공유 버튼을 눌러 직접 저장하거나 보내는 풀이 카드에는 카드 종류, 카드 제목, 풀이 문장, 해당하는 출처·안내 줄, 카드 아래의 월·일과 앱 이름 줄만 들어가고 얼굴 사진·잰 값은 들어가지 않습니다. 「관상과 사주 함께 보기」 카드 제목에는 고른 사주 프로필의 일간(태어난 날의 천간, 예: 을목)과 그 사진에서 풀이한 얼굴 특징 한 마디(예: 넓은 콧방울)가 들어갈 수 있습니다. 「이번 주 되돌아보기」에서 사용자가 [공유]를 눌러 저장하거나 보내는 주간 카드에는 요일별로 고른 마음(마음을 고르지 않은 날은 일기를 썼으면 점, 안 썼으면 빈칸), 이번 주 쓴 쪽 수, 고른 마음을 센 수와 앱 카메라로 찍은 쪽의 표정 도장(제안에 「맞아요」로 답했거나 직접 고른 도장)을 센 수(각각 3장 이상일 때), 카드를 만든 날의 월·일과 앱 이름 줄만 들어가고, 사진·손글씨·날씨·웃음 값 같은 잰 값은 들어가지 않습니다. 표정 도장 수는 앱이 잰 표정과 사용자의 답에서 나오므로, 카드를 보내면 그 센 수가 사용자가 고른 곳(사진 앱이나 고른 앱)으로 갑니다. 사진 앱에 저장한 카드는 iCloud 사진을 켜 두었다면 iCloud에도 올라가며, 그 뒤 처리는 Apple과 사용자가 고른 앱의 방침을 따릅니다.</li>
+  <li><strong>공유:</strong> 사용자가 [저장]이나 공유 버튼을 눌러 직접 저장하거나 보내는 풀이 카드에는 카드 종류, 카드 제목, 풀이 문장, 해당하는 출처·안내 줄, 카드 아래의 월·일과 앱 이름 줄만 들어가고 얼굴 사진·잰 값은 들어가지 않습니다. 「관상과 사주 함께 보기」 카드 제목에는 고른 사주 프로필의 일간(태어난 날의 천간, 예: 을목)과 그 사진에서 풀이한 얼굴 특징 한 마디(예: 넓은 콧방울)가 들어갈 수 있습니다. 「타고난 힘」 카드에는 카드 제목, 유형 이름, 돋보이는 힘 세 가지의 이름과 그림, 「재미로 보는」 고지, 앱 이름 줄만 들어갑니다. 공유 화면에서 [관상 한마디 넣기]를 켠 때만(열 때마다 꺼져 있습니다) 그 사진에서 풀이한 얼굴 특징 문장과 안내 줄이 함께 들어갑니다. 공유 화면을 거치지 않고 [저장]으로 바로 저장할 때는 들어가지 않습니다. 발자국 수·상위 %·이름·생년월일·출생 시각·사주 기둥 글자·얼굴 사진·잰 값은 넣지 않습니다. 「이번 주 되돌아보기」에서 사용자가 [공유]를 눌러 저장하거나 보내는 주간 카드에는 요일별로 고른 마음(마음을 고르지 않은 날은 일기를 썼으면 점, 안 썼으면 빈칸), 이번 주 쓴 쪽 수, 고른 마음을 센 수와 앱 카메라로 찍은 쪽의 표정 도장(제안에 「맞아요」로 답했거나 직접 고른 도장)을 센 수(각각 3장 이상일 때), 카드를 만든 날의 월·일과 앱 이름 줄만 들어가고, 사진·손글씨·날씨·웃음 값 같은 잰 값은 들어가지 않습니다. 표정 도장 수는 앱이 잰 표정과 사용자의 답에서 나오므로, 카드를 보내면 그 센 수가 사용자가 고른 곳(사진 앱이나 고른 앱)으로 갑니다. 사진 앱에 저장한 카드는 iCloud 사진을 켜 두었다면 iCloud에도 올라가며, 그 뒤 처리는 Apple과 사용자가 고른 앱의 방침을 따릅니다.</li>
   <li><strong>다른 사람의 얼굴:</strong> 다른 사람 얼굴은 그 사람이 안내를 직접 읽고 동의할 때만 넣어 주세요. 만 14세 미만(사는 나라가 더 높은 나이를 정했으면 그 나이 미만)이면 보호자가 안내를 읽고 동의한 뒤에 써 주세요.</li>
   <li><strong>처리 근거(EEA·영국 등):</strong> 얼굴 정보는 사용자의 명시적 동의를 근거로 처리합니다(GDPR 제6조 1항 a호·제9조 2항 a호). 동의는 2-2항의 방법으로 언제든 거부하거나 철회할 수 있습니다.</li>
 </ul>
@@ -122,9 +122,9 @@
   <li><strong>일기:</strong> 사용자가 그 일기를 지우거나, 앱 설정에서 [모든 로컬 데이터 지우기]를 누르거나, 앱을 삭제할 때까지 기기에 보관합니다. 일기를 지우면 그 사진 파일도 함께 지웁니다. 사진을 다시 찍으면 전 사진과 그 표정 기록·도장을 지웁니다.</li>
   <li><strong>기기 백업:</strong> iCloud나 컴퓨터로 기기를 백업하면 일기장도 함께 들어갑니다. 앱에서 지워도 이미 만든 백업에는 남고, 그 백업을 되돌리면 다시 나타납니다. 백업은 사용자의 Apple 계정이나 컴퓨터에 있으며 개발자는 볼 수 없습니다.</li>
   <li><strong>열지 못한 일기장:</strong> 일기장 파일이 손상돼 열 수 없으면 지우지 않고 기기 안의 다른 폴더로 옮겨 두고 앱에서 알립니다. 이 파일도 [모든 로컬 데이터 지우기] 때 함께 지웁니다.</li>
-  <li><strong>관상:</strong> 보관 기간 0일. 관상용으로 잰 값과 풀이는 기기 저장소에 쓰지 않고 풀이 화면(관상, 관상과 사주 함께 보기)을 보는 동안 앱 메모리에만 두며, 화면을 닫거나 다른 사진을 고르거나 앱이 종료되면 버립니다. 새로 찍은 관상용 사진은 일기에 붙이지 않는 한 저장하지 않습니다. 사용자가 [사진에 저장]을 직접 누른 공유 카드만 사진 앱에 남고, 2-1항 「공유」에 적은 값만 들어갑니다.</li>
+  <li><strong>관상:</strong> 보관 기간 0일. 관상용으로 잰 값과 풀이는 기기 저장소에 쓰지 않고 앱 메모리에만 둡니다. 「나」의 얼굴은 한 번 받으면 사진·잰 값·풀이를 내 관상과, 같은 프로필의 내 사주(타고난 힘)·관상과 사주 함께 보기에서 같이 씁니다. 새 사진의 풀이가 끝나면 이전 얼굴 정보를 새것으로 바꾸고, 일기장으로 돌아가거나 앱이 종료되면 버립니다. 다른 사람의 얼굴은 풀이가 나오면 사진을 버리고, 잰 값과 풀이는 그 사람의 사주 화면을 나가면 버립니다. 함께 보기에서 다른 사람의 얼굴을 따로 받은 경우에는 함께 보기를 닫으면 버립니다. 여기서 버리는 것은 앱 메모리의 분석용 사진과 값이며, 일기와 사진 앱에 있는 원본 사진은 지우지 않습니다. 새로 찍은 관상용 사진은 일기에 붙이지 않는 한 저장하지 않습니다. 사용자가 [저장] 또는 공유 화면의 [사진에 저장]을 직접 누른 카드만 사진 앱에 남고, 2-1항 「공유」에 적은 값만 들어갑니다.</li>
   <li><strong>동의 거부·철회:</strong> 일기 안내에서 [다음에 할게요]를 누르면 찍지 않습니다. 이미 쓴 일기는 「…」 메뉴의 [이 일기 지우기]나 [모든 로컬 데이터 지우기]로 언제든 지울 수 있고, 표정 도장은 「…」 메뉴에서 뗄 수 있습니다. 관상 동의 화면에서 [취소]를 누르면 얼굴을 재지 않습니다. 동의하지 않아도 오늘 장면·사주처럼 얼굴이 필요 없는 기능은 그대로 쓸 수 있습니다.</li>
-  <li><strong>동의 기록:</strong> 일기 안내는 동의한 안내의 판 번호만 기기에 남기고, 안내 내용이 바뀌면 다시 묻습니다. 관상 동의는 기록을 남기지 않고 볼 때마다 묻습니다.</li>
+  <li><strong>동의 기록:</strong> 일기 안내는 동의한 안내의 판 번호만 기기에 남기고, 안내 내용이 바뀌면 다시 묻습니다. 관상 동의 기록은 저장하지 않습니다. 같은 사진으로 이어서 볼 때는 다시 묻지 않고, 다른 사진으로 볼 때 다시 묻습니다.</li>
 </ul>
 
 <h3>2-3. 초대 링크(궁합)</h3>
@@ -142,10 +142,11 @@
   광고 제공·측정·분석·부정 사용 방지와 오류·성능 개선을 위해 Google AdMob SDK가 다음 정보를 처리할 수 있습니다:
   기기 식별자(광고 식별자 IDFA는 추적을 허용한 경우에만), IP 주소로 추정한 대략적 위치, 광고를 보거나 누른 기록, 앱 사용 상호작용(앱 실행·누르기 등), 충돌·성능 등 진단 정보.
   일기(사진·글·표정 기록), 얼굴·생년월일 정보와 날씨 지역은 AdMob에 넘기지 않습니다.
+  Google은 광고에 쓰는 정보를 독립된 개인정보처리자로서 적용되는 개인정보 보호법에 따라 처리합니다.
 </p>
 <ul>
   <li>추적 허용 여부는 앱을 처음 열 때 iOS 시스템 창으로 묻습니다. 정하기 전에는 광고를 불러오지 않고, 허용하지 않은 경우에는 광고 식별자(IDFA)가 광고에 쓰이지 않습니다. iOS 설정 → 개인정보 보호 및 보안 → 추적에서 언제든 바꿀 수 있고, 앱 설정의 "개인정보"에서 현재 상태를 볼 수 있으며, 허용하지 않아도 앱의 모든 기능을 쓸 수 있습니다.</li>
-  <li>유럽경제지역(EEA)·영국·스위스 등 동의가 필요한 지역에서는 광고를 불러오기 전에 Google 동의 관리 플랫폼(UMP) 창으로 동의를 받습니다. 앱 설정의 "광고 개인정보 선택"에서 언제든 다시 고를 수 있습니다.</li>
+  <li>유럽경제지역(EEA)·영국·스위스 등 동의가 필요한 지역에서는 광고를 불러오기 전에 Google 동의 관리 플랫폼(UMP) 창으로 동의를 받습니다. Google의 동의 관리가 필요한 경우 앱 설정에 "광고 개인정보 선택"이 표시되며, 여기서 언제든 선택을 바꿀 수 있습니다.</li>
 </ul>
 <p>Google의 정보 처리: <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">https://policies.google.com/technologies/partner-sites</a></p>
 
@@ -189,9 +190,10 @@
   The app does not send diary photos, face data or birth data to the developer or to advertisers (Google AdMob) and never uses them for ads. Your diary is included in device backups you turn on (iCloud or a computer), and cards or invite links you choose to save or send carry only what is listed below. The diary screens show no ads.
   The app is free with ads from Google AdMob on the face reading, saju, combined and topic reading screens; to serve, measure and analyze ads, prevent fraud and fix errors, the AdMob SDK may process device identifiers
   (the IDFA only if you allow tracking), approximate location derived from your IP address, ad interactions, app interactions such as launches and taps, and diagnostics.
+  Google handles the information used for ads as an independent controller under the data protection laws that apply to it.
   Tracking permission (App Tracking Transparency) is requested with the iOS system prompt when you first open the app, before any ad loads; every feature works without allowing it.
-  In the EEA, UK, Switzerland and other regions that require it, consent is collected through Google's User Messaging Platform before ads load,
-  and can be changed at any time in Settings → "Ad privacy choices".
+  In the EEA, UK, Switzerland and other regions that require it, consent is collected through Google's User Messaging Platform before ads load.
+  Where Google's consent management applies, "Ad privacy choices" appears in Settings and you can change your choice there at any time.
 </p>
 <p>
   <strong>Diary.</strong> Only after you agree to the notice shown before your first page can you take or pick a photo. Each page (your face photo, what you wrote,
@@ -199,7 +201,8 @@
   Photos are re-saved from their pixels, so location, device details and depth data are removed. On devices whose front camera can sense depth (TrueDepth),
   the app measures how far your face is while you shoot. It is not used for framing guidance or auto-capture; only the distance at the moment of the shot is written on the page as a record of how it was taken, and the depth map is never stored.
   After you add a page shot with the in-app camera, a model bundled with the app (Google MediaPipe Face Landmarker) measures on your device how much you are smiling,
-  Apple Vision measures the face angle, and face size, brightness, sharpness and the number of faces decide photo quality.
+  Apple Vision measures the face angle, and photo quality is checked by the number of faces, the face angle and size, and whether the mouth is inside the frame.
+  Brightness and sharpness are also measured but do not currently affect whether quality passes.
   Only the smile value, whether quality passed, the suggested expression, the stamp, whether you answered the suggestion or handled the stamp yourself, the meter version and the input source (whether it was a cleaned in-app camera photo) are stored with that page;
   face points, angles and other measurements are not stored. It suggests an expression stamp only when the face looks like a big smile or neutral,
   and a stamp is added only when you tap "That's right" or pick one yourself. It never judges emotions.
@@ -215,9 +218,9 @@
 </p>
 <p>
   <strong>Face reading.</strong> Face reading measures the positions and proportions of the eyes, brows, nose, mouth and jawline of one face you choose
-  (face geometry, Apple Vision), only after you tap "Agree and analyze" or "Agree and turn on camera". Each consent covers that one reading; the app asks again next time,
-  including for diary photos. Those measurements and readings are kept only in app memory while the reading is on screen and are discarded when you close it,
-  pick another photo, or the app quits. The face shape type shown with the result is also shown only on that screen and is not saved. Share cards you send or save contain only the card type, the card title, the reading text, any source or note line, and the month, day and app-name line at the bottom. On a &ldquo;Face reading &amp; saju together&rdquo; card, the title can include the Day Master of the saju profile you picked (the heavenly stem of the birth day, e.g. Yin Wood) and one face feature read from that photo (e.g. broad nose wings).
+  (face geometry, Apple Vision), only after you tap "Agree and analyze" or "Agree and turn on camera". Each consent covers that one photo; the app asks again before reading another photo,
+  including diary photos. The app keeps no record of this consent; it does not ask again while you continue with the same photo. Your own photo, measurements and reading are kept only in app memory, shared between your face reading and the saju (natural strengths) and combined reading of the same profile so you don't have to take the photo again. They are replaced when a new reading is completed with another photo, and are discarded when you go back to your diary
+  or the app quits. For someone else's face, the photo is discarded as soon as the reading appears, and the measurements and reading are discarded when you leave that person's saju screen, or when you close the combined reading if you added their face there. Only the copy and values in app memory are discarded; the original photos in your diary and photo library are not deleted. The face shape type shown with the result is also shown only on that screen and is not saved. Share cards you send or save contain only the card type, the card title, the reading text, any source or note line, and the month, day and app-name line at the bottom. On a &ldquo;Face reading &amp; saju together&rdquo; card, the title can include the Day Master of the saju profile you picked (the heavenly stem of the birth day, e.g. Yin Wood) and one face feature read from that photo (e.g. broad nose wings). The natural strengths card holds only the card title, the type name, the names and pictures of three strengths, the &ldquo;just for fun&rdquo; note and the app-name line. A sentence about a face feature read from that photo, with its note lines, is added only if you turn on &ldquo;Include a word from the face&rdquo; on the share screen (it is off each time the screen opens); saving the card directly with &ldquo;Save&rdquo; never includes it. The card never holds paw counts, top percentages, your name, birth date or time, saju pillars, your photo or measurements.
 </p>
 <p>
   <strong>Week share card.</strong> If you tap Share in Week in Review and save or send the card, it contains only the mood you picked each day (a dot for days you wrote without picking a mood, blank for days you did not write), how many pages you wrote this week,
@@ -226,7 +229,7 @@
 </p>
 <p>
   <strong>For all face data.</strong> Everything runs only on your device, so not even the developer can see your photos or measurements. It is never sent to a server, sold, shared
-  or used for advertising, marketing or data mining (it is not passed to Google AdMob). The only exception is a share card you choose to save or send yourself: it carries only the items listed above (a face feature word, never your photo or measurements). It is not used to identify or recognize anyone, and no face-recognition template is created.
+  or used for advertising, marketing or data mining (it is not passed to Google AdMob). The only exception is a share card you choose to save or send yourself: it carries only the items listed above (words about a face feature, never your photo or measurements). It is not used to identify or recognize anyone, and no face-recognition template is created.
   In the EEA, UK and similar regions, face data is processed on the basis of your explicit consent (GDPR Art. 6(1)(a) and 9(2)(a)).
   To refuse, tap "Maybe later" on the diary notice or Cancel on the face reading consent screen; the Today scene and saju work without it.
   Only add someone else's face if they read the notice themselves and agree; anyone under 14 (or the higher age set where they live) needs a parent or guardian
@@ -243,7 +246,7 @@
 </p>
 
 <p>
-  <strong>Today score and invite links.</strong> The Today score, its reasons and the matching signs are calculated on your device from the birth data you entered. The Today fortune card holds only the score, headline, lucky items (color, number, direction, time), the “just for fun” note, the date (month and day) and the app-name line; the compatibility card holds only the compatibility score, its sentences and reasons, the note, the month and day it was made, and the app-name line. Neither card contains your birth date, birth time, saju pillars, photos or face data. Every share card&rsquo;s app-name line also says &ldquo;Search on the App Store&rdquo;. When you use Share, a one-line app intro (&ldquo;Finyaru Today &middot; selfie diary app&rdquo;) and an App Store link go with the card image if the app you send to accepts text; the link carries only fixed values for the developer account and media type and a campaign tag for the card type (for example share_today), and no name, birthday, saju, reading or face data. The App Store button on the invite landing page carries the same fixed values and the campaign tag invite_match only.
+  <strong>Today score and invite links.</strong> The Today score, the daily scores in the calendar, their reasons and the matching signs are calculated on your device from the birth data you entered. The Today fortune card holds only the score, headline, lucky items (color, number, direction, time), the “just for fun” note, the date (month and day) and the app-name line; the compatibility card holds only the compatibility score, its sentences and reasons, the note, the month and day it was made, and the app-name line. Neither card contains your birth date, birth time, saju pillars, photos or face data. Every share card&rsquo;s app-name line also says &ldquo;Search on the App Store&rdquo;. When you use Share, a one-line app intro (&ldquo;Finyaru Today &middot; selfie diary app&rdquo;) and an App Store link go with the card image if the app you send to accepts text; the link carries only fixed values for the developer account and media type and a campaign tag for the card type (for example share_today), and no name, birthday, saju, reading or face data. The App Store button on the invite landing page carries the same fixed values and the campaign tag invite_match only.
   When you tap "Send invite link", the confirm screen makes the link on your device and shows it as text. The link leaves your device only when you copy it or send it to an app you pick with "Send link". The part after <code>#</code> holds your day pillar (one of 60), zodiac sign (one of 12) and a check digit — no birth date, birth time, other pillars, name, photo or face data. Every code matches 20 or more birth dates between 1940 and 2015, so the link alone cannot be traced back to your birthday. However, the day pillar repeats every 60 days, so someone who knows your birth year and month could narrow it to one date in that month; the confirm screen says so too.
   When your friend taps the link, it opens the app if it is installed; otherwise, or inside in-app browsers such as KakaoTalk's, it opens a landing page on GitHub Pages. Browsers do not send the part after <code>#</code> to servers, so GitHub's servers never receive the code; in the browser, the landing page reads it only to attach it to its “Open in the app” button. The page has no outside scripts, analytics or ads. The page's "Open in the app" button passes the code to the app address <code>pinyaru://match#…</code> on that device; if another app has registered the same address, iOS does not define which app opens, so whichever app handles that address receives the code. When the https link opens an app, only Finyaru Today, which is registered for that address, can open it. The friend's app calculates compatibility on their device with their own birth data. The developer receives no links, codes or results.
 </p>
@@ -253,13 +256,14 @@
   「今日のフィニャル」(PhotoView、旧名フィニャルカメラ)は、1日1枚、自分の顔の写真で書く日記アプリです。アカウント登録がなく、自前のサーバーも運営していません。
   アプリは日記の写真・顔の情報・生年月日を開発者や広告会社(Google AdMob)に送らず、広告にも使いません。日記帳はオンにした端末のバックアップ(iCloud・パソコン)に一緒に入り、自分で保存・送信するカードや招待リンクには下に書いた値だけが入ります。日記の画面には広告がありません。
   本アプリは人相・四柱推命・あわせて見る・テーマ別の読みの画面の Google AdMob 広告で無料提供しており、広告の配信・測定・分析、不正利用の防止、不具合の改善のために、AdMob SDK は端末識別子(IDFA はトラッキングを許可した場合のみ)、IP アドレスから推定したおおよその位置、広告の操作、アプリの起動やタップなどの操作、診断情報を処理することがあります。
+  Google は広告に使う情報を、独立した管理者として、適用される個人情報保護法に従って取り扱います。
   トラッキングの許可(App Tracking Transparency)は、アプリを初めて開いたとき、広告を読み込む前にiOSの確認画面で確認します。許可しなくてもすべての機能を使えます。
-  EEA・英国・スイスなど同意が必要な地域では、広告を読み込む前に Google の同意管理(UMP)で同意をいただき、設定の「広告のプライバシー設定」からいつでも変更できます。
+  EEA・英国・スイスなど同意が必要な地域では、広告を読み込む前に Google の同意管理(UMP)で同意をいただきます。Google の同意管理が必要な場合は、設定に「広告のプライバシー設定」が表示され、そこからいつでも変更できます。
 </p>
 <p>
   <strong>日記。</strong>最初の日記の前に表示する案内に同意したあとだけ、写真を撮ったり選んだりできます。各ページ(顔写真、書いた文、選んだ気分・コンディション、デコ、天気、撮影時に測った距離、表情の記録)は端末の中の日記帳だけに保存します。
   写真は画素だけで保存し直すため、撮影場所・端末の情報・深度データは残りません。前面カメラが深度(TrueDepth)を測れる端末では、撮影中に顔までの距離を測ります。距離の案内や自動撮影には使わず、撮った瞬間の距離ひとつを撮影条件の記録としてページに書き、深度マップは保存しません。
-  アプリ内カメラで撮ったページを貼ると、アプリに入っているモデル(Google MediaPipe Face Landmarker)が端末の中で笑顔の度合いを、Apple Vision が顔の角度を測り、顔の大きさ・明るさ・鮮明さ・顔の数で写真の品質を見ます。そのページに保存するのは、笑顔の値、品質を通ったか、すすめた表情、押したスタンプ、提案に答えたかスタンプを自分で扱ったか、測定器の版、入力経路(アプリのカメラで撮って整えた写真だったか)だけで、顔の点や角度などほかの測った値は保存しません。アルバムの写真など測っていないページに自分でスタンプを押したときは、そのスタンプだけを保存します。満面の笑みか無表情に見えるときだけ表情スタンプをすすめ、スタンプは「そうです」を押すかご自身で選んだときだけ押されます。感情は判定しません。
+  アプリ内カメラで撮ったページを貼ると、アプリに入っているモデル(Google MediaPipe Face Landmarker)が端末の中で笑顔の度合いを、Apple Vision が顔の角度を測り、顔の数・角度・大きさと、口が画面の中にあるかで写真の品質を見ます。明るさと鮮明さも測りますが、今は品質を通るかどうかには使いません。そのページに保存するのは、笑顔の値、品質を通ったか、すすめた表情、押したスタンプ、提案に答えたかスタンプを自分で扱ったか、測定器の版、入力経路(アプリのカメラで撮って整えた写真だったか)だけで、顔の点や角度などほかの測った値は保存しません。アルバムの写真など測っていないページに自分でスタンプを押したときは、そのスタンプだけを保存します。満面の笑みか無表情に見えるときだけ表情スタンプをすすめ、スタンプは「そうです」を押すかご自身で選んだときだけ押されます。感情は判定しません。
   iCloud やパソコンで端末をバックアップすると日記帳も一緒に入ります。アプリで消しても作成済みのバックアップには残り、そのバックアップを復元すると戻ります。開発者はバックアップを見られません。
   ページは、ご自身で消す(「…」メニュー →「このページを削除」)、設定の「ローカルデータをすべて削除」を押す、アプリを削除するまで保存します。撮り直すと前の写真と表情の記録を消します。
 </p>
@@ -268,7 +272,7 @@
   開発者や広告会社には送りませんが、端末のバックアップに入ることがあります。設定でオフにでき、「ローカルデータをすべて削除」でこの記録も消えます。
 </p>
 <p>
-  <strong>人相。</strong>人相を見るときは、選んだ顔ひとつの目・眉・鼻・口・輪郭の位置と比率を測ります(Apple Vision)。測るのは同意画面で「同意して分析する」または「同意してカメラをオン」を押したあとだけで、同意はその1回にだけ使い、日記の写真で見るときも毎回確認します。測った値と読みは表示中のアプリのメモリにだけ置き、画面を閉じる、別の写真を選ぶ、アプリが終了すると破棄します。結果と一緒に表示する顔の形のタイプも、その画面で表示するだけで保存しません。共有・保存するカードには、カードの種類、タイトル、読みの文章、該当する出典・注意書き、カード下の月日とアプリ名の行だけが入ります。「人相と四柱推命をあわせて見る」のカードのタイトルには、選んだ四柱推命のプロフィールの日干(生まれた日の天干、例: 乙(きのと))と、その写真から読んだ顔の特徴ひとつ(例: 広めの小鼻)が入ることがあります。
+  <strong>人相。</strong>人相を見るときは、選んだ顔ひとつの目・眉・鼻・口・輪郭の位置と比率を測ります(Apple Vision)。測るのは同意画面で「同意して分析する」または「同意してカメラをオン」を押したあとだけで、同意はその写真1枚にだけ使い、別の写真で見るときは、日記の写真でもあらためて確認します。この同意の記録は保存せず、同じ写真で続けて見るときはあらためて確認しません。ご自身の写真・測った値・読みはアプリのメモリにだけ置いて、自分の人相と、同じプロフィールの四柱推命(生まれ持った力)・「人相と四柱推命をあわせて見る」で一緒に使います。別の写真の読みが完了したときに新しいものに置き換え、日記帳に戻るかアプリが終了すると破棄します。ほかの人の顔は、読みが出た時点で写真を破棄し、測った値と読みはその人の四柱推命の画面を出ると破棄します。「あわせて見る」でほかの人の顔を入れた場合は、「あわせて見る」を閉じると破棄します。破棄するのはアプリのメモリにある分析用の写真と値で、日記と写真アプリにある元の写真は消しません。結果と一緒に表示する顔の形のタイプも、その画面で表示するだけで保存しません。共有・保存するカードには、カードの種類、タイトル、読みの文章、該当する出典・注意書き、カード下の月日とアプリ名の行だけが入ります。「人相と四柱推命をあわせて見る」のカードのタイトルには、選んだ四柱推命のプロフィールの日干(生まれた日の天干、例: 乙(きのと))と、その写真から読んだ顔の特徴ひとつ(例: 広めの小鼻)が入ることがあります。「生まれ持った力」のカードに入るのは、カードのタイトル、タイプ名、目立つ力3つの名前と絵、「楽しみで見る」注記、アプリ名の行だけです。共有画面で「人相のひとことを入れる」をオンにしたときだけ(開くたびにオフから始まります)、その写真から読んだ顔の特徴の文章と注意書きが入ります。共有画面を開かずに「保存」で直接保存するときは入りません。肉球の数・上位の割合・名前・生年月日・出生時刻・四柱の文字・顔の写真・測った値は入りません。
 </p>
 <p>
   <strong>今週のシェアカード。</strong>「今週のふりかえり」で「共有」を押して保存・送信するカードには、曜日ごとに選んだ気持ち(気持ちを選ばなかった日は、日記を書いていれば点、書いていなければ空欄)、今週書いたページ数、選んだ気持ちの数とアプリのカメラで撮ったページの表情スタンプ(提案に「そうです」と答えたもの、または自分で選んだもの)の数(それぞれ3ページ以上のとき)、カードを作った月日とアプリ名の行だけが入り、写真・手書き・天気や笑顔の値などの測った値は入りません。表情スタンプの数は、アプリが測った表情とご自身の答えから出るため、カードを送るとその数が選んだ先(写真アプリや選んだアプリ)に送られます。写真アプリに保存したカードは、iCloud写真をオンにしていればiCloudにもアップロードされ、その後の扱いはAppleと選んだアプリの方針に従います。
@@ -287,7 +291,7 @@
   <strong>開いた読みの記録。</strong>任意のリワード広告を選んで「あわせて見る」やテーマ別の読み(恋愛・人間関係・仕事・お金のテーマ)が開くと、広告を読み込めずに開いた場合も含めて、同じ広告をまた見なくてすむように記録を残します。記録するのは初めて開いた日時と、「あわせて見る」はプロフィールの識別番号、四柱推命のテーマはプロフィールの識別番号とテーマ、人相のテーマはテーマで、顔・生年月日・読みの値は含みません。端末のアプリ設定に保存し、開発者や広告会社には送りません。端末のバックアップに入ることがあり、アプリで消しても作成済みのバックアップには残ります。四柱推命のプロフィールはバックアップに入らないため、バックアップを復元したあと四柱推命の画面を開くと、プロフィールのない「あわせて見る」と四柱推命のテーマの記録を消します。プロフィールを消すとそのプロフィールの記録が、「ローカルデータをすべて削除」で人相のテーマも含めてすべての記録が消えます。
 </p>
 <p>
-  <strong>今日のスコアと招待リンク。</strong>今日のスコア・その根拠・相性のよい干支は、入力した生年月日から端末の中で計算します。今日の運勢カードに入るのはスコア・見出し・ラッキーアイテム(色・数字・方角・時間)・「楽しみで見る」注記・日付(月・日)・アプリ名の行だけ、相性カードに入るのは相性スコア・文章と根拠・注記・作った日の月・日・アプリ名の行だけで、生年月日・出生時刻・四柱の文字・写真・顔の情報は入りません。どの共有カードも下のアプリ名の行に「App Storeで検索」が入ります。「共有する」で送るときは、送り先のアプリが文章も受け取れる場合、カードの画像と一緒にアプリ紹介の一行(「今日のフィニャル · セルフィー日記アプリ」)とApp Storeのリンクが送られます。リンクに入るのは開発者アカウントとメディアの種類を示す固定の値と、カードの種類を示すキャンペーン表示(例: share_today)だけで、名前・生年月日・四柱推命・読み・顔の情報は入りません。招待の案内ページのApp Storeボタンのリンクにも、同じ固定の値とキャンペーン表示 invite_match だけが入ります。
+  <strong>今日のスコアと招待リンク。</strong>今日のスコア・カレンダーの1日のスコア・その根拠・相性のよい干支は、入力した生年月日から端末の中で計算します。今日の運勢カードに入るのはスコア・見出し・ラッキーアイテム(色・数字・方角・時間)・「楽しみで見る」注記・日付(月・日)・アプリ名の行だけ、相性カードに入るのは相性スコア・文章と根拠・注記・作った日の月・日・アプリ名の行だけで、生年月日・出生時刻・四柱の文字・写真・顔の情報は入りません。どの共有カードも下のアプリ名の行に「App Storeで検索」が入ります。「共有する」で送るときは、送り先のアプリが文章も受け取れる場合、カードの画像と一緒にアプリ紹介の一行(「今日のフィニャル · セルフィー日記アプリ」)とApp Storeのリンクが送られます。リンクに入るのは開発者アカウントとメディアの種類を示す固定の値と、カードの種類を示すキャンペーン表示(例: share_today)だけで、名前・生年月日・四柱推命・読み・顔の情報は入りません。招待の案内ページのApp Storeボタンのリンクにも、同じ固定の値とキャンペーン表示 invite_match だけが入ります。
   「招待リンクを送る」を押すと、確認画面で送るリンクを端末の中で作り、文字のまま表示します。リンクが端末の外に出るのは、自分でコピーするか「リンクを送る」で選んだアプリに送るときだけです。リンクの <code>#</code> の後ろに日柱(60種類のひとつ)・干支(12種類のひとつ)・確認用の数字だけを入れます。生年月日・出生時刻・ほかの柱・名前・写真・顔の情報は入りません。どのコードも1940〜2015年の生年月日のうち20日以上に当てはまるため、リンクだけでは誕生日をたどれません。ただし日柱は60日ごとに巡るので、生まれた年と月を知っている人はその月の日付をひとつに絞れます。確認画面でもお知らせします。
   相手がリンクを押すと、アプリがあればアプリで、アプリがないときやカカオトークなどのアプリ内ブラウザでは GitHub Pages の案内ページで開きます。ブラウザは <code>#</code> の後ろをサーバーに送らないので、GitHub のサーバーにコードは届きません。案内ページでは相手のブラウザがコードを読み、「アプリで開く」ボタンのアドレスにだけ付けます(外部スクリプト・分析ツール・広告なし)。案内ページの「アプリで開く」ボタンは、コードをアプリのアドレス(<code>pinyaru://match#…</code>)に付けて端末のアプリに渡します。同じアドレスを登録したほかのアプリがある場合、iOSはどのアプリが開くかを決めていないため、そのアドレスを受け持つアプリがコードを受け取ります。最初のリンク(https)がアプリで開くときは、このアドレスに登録された今日のフィニャルだけが開けます。相手のアプリは相手の端末にある生年月日で端末の中で相性を計算します。開発者はリンク・コード・結果を受け取りません。
 </p>
