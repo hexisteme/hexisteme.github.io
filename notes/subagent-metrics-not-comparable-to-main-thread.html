@@ -96,7 +96,7 @@ table{border-collapse:collapse;width:100%;margin:14px 0}th,td{border:1px solid #
 <pre>A:  (200 x 227,264  +  2,761 x 13,613) / 2,961  =  28,044
 C:  ( 88 x 158,263  +    156 x 13,644) /   244  =  65,802</pre>
 
-<p>Pooled, C burns 2.3x the output tokens of A. Inside each stratum the picture inverts:</p>
+<p>Pooled, C burns 2.3x the output tokens of A. Split by role, that gap disappears:</p>
 
 <table>
 <tr><th>stratum</th><th>A mean</th><th>C mean</th><th>C / A</th></tr>
@@ -104,7 +104,7 @@ C:  ( 88 x 158,263  +    156 x 13,644) /   244  =  65,802</pre>
 <tr><td>sub-agent</td><td>13,613</td><td>13,644</td><td>1.00x</td></tr>
 </table>
 
-<p>Neither stratum shows that gap. C is lower than A on main threads (0.70x) and 0.2% higher on sub-agent runs - a near-tie that happens to lean the same way as the pooled number, just nowhere near its size. Neither ratio comes close to 2.3x. The 2.3x is manufactured by the weights: main threads carry 12-17x the mean output of a sub-agent run, and 36.1% of C's rows are main threads against A's 6.8%, so C's average is dragged toward the expensive stratum and A's is not.</p>
+<p>Neither stratum shows that gap. C is lower than A on main threads (0.70x) and 0.2% higher on sub-agent runs - a near-tie that happens to lean the same way as the pooled number, just nowhere near its size. Neither ratio comes close to 2.3x. The 2.3x is manufactured by the weights: main threads carry 12-17x the mean output of a sub-agent run, and 36.1% of C's rows are main threads against A's 6.8%, so C's average is dragged toward the expensive stratum far more than A's.</p>
 
 <p>Worth being precise about the name. This is <em>not</em> textbook Simpson's paradox, which needs every stratum to point one way while the pooled number points the other; here one stratum reverses and the other is a near-tie. Arguably that is the more dangerous shape - in neither stratum does C burn meaningfully more than A, and pooling still produced a 2.3x headline out of nothing. Call it an amalgamation effect: a difference in composition, amplified into an apparent difference in the metric.</p>
 
