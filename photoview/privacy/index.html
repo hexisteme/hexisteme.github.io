@@ -62,14 +62,14 @@
       <td>기기에 저장 · 서버 전송 없음 · 기기 백업에서 제외</td>
     </tr>
     <tr>
-      <td>함께 보기 열림 기록(프로필 구분 번호와 처음 연 시각 — 광고를 불러오지 못해 광고 없이 열린 때도 적음)</td>
-      <td>한 번 연 프로필의 「관상과 사주 함께 보기」를 보상형 광고를 또 보지 않고 열기</td>
-      <td>기기 설정에 저장 · 서버 전송 없음 · 기기 백업에 들어갈 수 있음(4항) · 그 프로필이나 모든 로컬 데이터를 지우면 함께 지움</td>
+      <td>함께 보기 열림 기록(프로필 구분 번호와 연 시각 — 광고를 불러오지 못해 광고 없이 열린 때도 적음)</td>
+      <td>연 때부터 12시간 동안 그 프로필의 「관상과 사주 함께 보기」를 보상형 광고를 또 보지 않고 열기</td>
+      <td>기기 설정에 저장 · 서버 전송 없음 · 기기 백업에 들어갈 수 있음(4항) · 12시간이 지나 광고 버튼으로 다시 열면 시각을 새로 적음 · 그 프로필이나 모든 로컬 데이터를 지우면 함께 지움</td>
     </tr>
     <tr>
-      <td>주제 읽기 열림 기록(사주는 프로필 구분 번호와 고른 주제, 관상은 고른 주제, 함께 처음 연 시각 — 광고를 불러오지 못해 광고 없이 열린 때도 적음, 얼굴·생일·풀이 값은 넣지 않음)</td>
-      <td>한 번 연 주제(연애·사랑, 사람 관계, 일·진로, 돈·재물)를 보상형 광고를 또 보지 않고 열기</td>
-      <td>기기 설정에 저장 · 서버 전송 없음 · 기기 백업에 들어갈 수 있음(4항) · 사주 주제는 그 프로필을 지우면, 사주·관상 주제 모두 모든 로컬 데이터를 지우면 함께 지움</td>
+      <td>주제 읽기 열림 기록(사주는 프로필 구분 번호와 고른 주제, 관상은 고른 주제, 함께 연 시각 — 광고를 불러오지 못해 광고 없이 열린 때도 적음, 얼굴·생일·풀이 값은 넣지 않음)</td>
+      <td>연 때부터 12시간 동안 그 주제(연애·사랑, 사람 관계, 일·진로, 돈·재물)를 보상형 광고를 또 보지 않고 열기</td>
+      <td>기기 설정에 저장 · 서버 전송 없음 · 기기 백업에 들어갈 수 있음(4항) · 12시간이 지나 광고 버튼으로 다시 열면 시각을 새로 적음 · 사주 주제는 그 프로필을 지우면, 사주·관상 주제 모두 모든 로컬 데이터를 지우면 함께 지움</td>
     </tr>
     <tr>
       <td>오늘 안내 기록(최근 7일에 보인 카드, [해 봤어요]를 누른 날과 그 제안)</td>
@@ -242,7 +242,7 @@
   Operator: hexisteme (independent developer). Contact: hexisteme@gmail.com
 </p>
 <p>
-  <strong>Unlocked readings.</strong> When you choose the optional rewarded ad and the combined reading or a topic reading (love, relationships, work, money) opens, including when the ad could not be loaded, the app keeps a record so you don't have to watch that ad again. The record is the time it first opened plus the profile's identifier for the combined reading, the profile's identifier and the topic for a saju topic, or the topic for a face topic. It holds no face, birth or reading data. It is stored in the app's settings on your device and is not sent to the developer or advertisers, but it can be included in your device backups and stays in backups you already made. Saju profiles are not backed up, so after you restore a backup, opening the saju screen removes combined and saju topic records whose profile no longer exists. Deleting a profile removes that profile's records, and "Delete all local data" removes all of them, including face topics.
+  <strong>Unlocked readings.</strong> When you choose the optional rewarded ad and the combined reading or a topic reading (love, relationships, work, money) opens, including when the ad could not be loaded, the app keeps a record so you don't have to watch that ad again for 12 hours after it opens. The record is the time it opened, replaced when you open it again with the ad button after those 12 hours, plus the profile's identifier for the combined reading, the profile's identifier and the topic for a saju topic, or the topic for a face topic. It holds no face, birth or reading data. It is stored in the app's settings on your device and is not sent to the developer or advertisers, but it can be included in your device backups and stays in backups you already made. Saju profiles are not backed up, so after you restore a backup, opening the saju screen removes combined and saju topic records whose profile no longer exists. Deleting a profile removes that profile's records, and "Delete all local data" removes all of them, including face topics.
 </p>
 
 <p>
@@ -288,7 +288,7 @@
   運営者: hexisteme(個人開発者) お問い合わせ: hexisteme@gmail.com
 </p>
 <p>
-  <strong>開いた読みの記録。</strong>任意のリワード広告を選んで「あわせて見る」やテーマ別の読み(恋愛・人間関係・仕事・お金のテーマ)が開くと、広告を読み込めずに開いた場合も含めて、同じ広告をまた見なくてすむように記録を残します。記録するのは初めて開いた日時と、「あわせて見る」はプロフィールの識別番号、四柱推命のテーマはプロフィールの識別番号とテーマ、人相のテーマはテーマで、顔・生年月日・読みの値は含みません。端末のアプリ設定に保存し、開発者や広告会社には送りません。端末のバックアップに入ることがあり、アプリで消しても作成済みのバックアップには残ります。四柱推命のプロフィールはバックアップに入らないため、バックアップを復元したあと四柱推命の画面を開くと、プロフィールのない「あわせて見る」と四柱推命のテーマの記録を消します。プロフィールを消すとそのプロフィールの記録が、「ローカルデータをすべて削除」で人相のテーマも含めてすべての記録が消えます。
+  <strong>開いた読みの記録。</strong>任意のリワード広告を選んで「あわせて見る」やテーマ別の読み(恋愛・人間関係・仕事・お金のテーマ)が開くと、広告を読み込めずに開いた場合も含めて、開いてから12時間は同じ広告をまた見なくてすむように記録を残します。記録するのは開いた日時(12時間が過ぎて広告ボタンからもう一度開くと新しい日時に書き換えます)と、「あわせて見る」はプロフィールの識別番号、四柱推命のテーマはプロフィールの識別番号とテーマ、人相のテーマはテーマで、顔・生年月日・読みの値は含みません。端末のアプリ設定に保存し、開発者や広告会社には送りません。端末のバックアップに入ることがあり、アプリで消しても作成済みのバックアップには残ります。四柱推命のプロフィールはバックアップに入らないため、バックアップを復元したあと四柱推命の画面を開くと、プロフィールのない「あわせて見る」と四柱推命のテーマの記録を消します。プロフィールを消すとそのプロフィールの記録が、「ローカルデータをすべて削除」で人相のテーマも含めてすべての記録が消えます。
 </p>
 <p>
   <strong>今日のスコアと招待リンク。</strong>今日のスコア・カレンダーの1日のスコア・その根拠・相性のよい干支は、入力した生年月日から端末の中で計算します。今日の運勢カードに入るのはスコア・見出し・ラッキーアイテム(色・数字・方角・時間)・「楽しみで見る」注記・日付(月・日)・アプリ名の行だけ、相性カードに入るのは相性スコア・文章と根拠・注記・作った日の月・日・アプリ名の行だけで、生年月日・出生時刻・四柱の文字・写真・顔の情報は入りません。どの共有カードも下のアプリ名の行に「App Storeで検索」が入ります。「共有する」で送るときは、送り先のアプリが文章も受け取れる場合、カードの画像と一緒にアプリ紹介の一行(「今日のフィニャル · セルフィー日記アプリ」)とApp Storeのリンクが送られます。リンクに入るのは開発者アカウントとメディアの種類を示す固定の値と、カードの種類を示すキャンペーン表示(例: share_today)だけで、名前・生年月日・四柱推命・読み・顔の情報は入りません。招待の案内ページのApp Storeボタンのリンクにも、同じ固定の値とキャンペーン表示 invite_match だけが入ります。
